@@ -213,16 +213,7 @@ const WDEFS={
     {dmg:450,cnt:4,spd:650,rng:2000,cd:1.8,pierce:-1},
     {dmg:700,cnt:5,spd:700,rng:2200,cd:1.5,pierce:-1}
   ]},
-  grenade: {id:'grenade', name:'수류탄', icon: 'grenade.png', icon_key:'grenade', color:'#446644', maxLv:8, desc: '포물선 궤도로 수류탄을 던져 폭발시킵니다.', lv:[
-    {dmg:40,expl:100,spd:350,rng:1400,cd:2.5,sz:80,pierce:-1},
-    {dmg:55,expl:130,spd:380,rng:1520,cd:2.2,sz:90,pierce:-1},
-    {dmg:75,expl:160,spd:380,rng:1520,cd:2.0,sz:100,pierce:-1},
-    {dmg:105,expl:200,spd:410,rng:1640,cd:1.8,sz:110,pierce:-1},
-    {dmg:150,expl:250,spd:410,rng:1640,cd:1.5,sz:120,pierce:-1},
-    {dmg:220,expl:320,spd:440,rng:1760,cd:1.2,sz:130,pierce:-1},
-    {dmg:330,expl:400,spd:440,rng:1760,cd:1.0,sz:140,pierce:-1},
-    {dmg:550,expl:550,spd:480,rng:1920,cd:0.8,sz:160,pierce:-1}
-  ]},
+
   flamegun: {id:'flamegun', name:'소이탄 발사기', icon: 'flamegun.png', icon_key:'flamegun', color:'#ff6600', maxLv:8, desc: '무작위 적에게 부채꼴로 화염을 발사합니다.', lv:[
     {dmg:25,cnt:3,spd:400,rng:320,cd:3.0,spread:0.4},
     {dmg:32,cnt:4,spd:420,rng:340,cd:2.6,spread:0.45},
@@ -434,7 +425,7 @@ function getSpawnTable(t){
   if(t>=180 && t<600) tbl.push(['yttakin',2], ['warg',1.5]);
   if(t>=240 && t<600) tbl.push(['boomalope',1.2]);
   if(t>=300 && t<600) tbl.push(['lancer',1]);
-  if(t>=540 && t<600) tbl.push(['trumbo',0.2]);
+
   return tbl;
 }
 function spawnEnemy(type){

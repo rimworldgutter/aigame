@@ -1424,18 +1424,6 @@
         }
         addNotif('⚡ 조합 완료: ' + opt.name + '!', '#ff2200');
         if (!discovered.includes(opt.id)) { discovered.push(opt.id); localStorage.setItem('rimworld_discovered', JSON.stringify(discovered)); }
-        
-        // Character Unlocks via acquiring signature weapons
-        if (opt.id === 'knife' && !unlockedChars.includes('tynan')) {
-           unlockedChars.push('tynan');
-           localStorage.setItem('rimworld_unlockedchars', JSON.stringify(unlockedChars));
-           addNotif('⭐ 새 캐릭터 해금: 타이난!', '#00ffcc');
-        }
-        if (opt.id === 'spear' && !unlockedChars.includes('insect')) {
-          unlockedChars.push('insect');
-          localStorage.setItem('rimworld_unlockedchars', JSON.stringify(unlockedChars));
-          addNotif('⭐ 새 캐릭터 해금: 곤충의 신!', '#ff3333');
-        }
 
         if (opt.id === 'pazizik' && !player.pazizikAcquired) {
             try { sfxPazizik.currentTime = 0; sfxPazizik.play(); } catch(e) {}
@@ -1458,6 +1446,18 @@
           weaponTimeLog[opt.id] = gtime;
           weaponDmgLog[opt.id] = weaponDmgLog[opt.id] || 0;
           if (!discovered.includes(opt.id)) { discovered.push(opt.id); localStorage.setItem('rimworld_discovered', JSON.stringify(discovered)); }
+          
+          // Character Unlocks via acquiring signature weapons
+          if (opt.id === 'knife' && !unlockedChars.includes('tynan')) {
+             unlockedChars.push('tynan');
+             localStorage.setItem('rimworld_unlockedchars', JSON.stringify(unlockedChars));
+             addNotif('⭐ 새 캐릭터 해금: 타이난!', '#00ffcc');
+          }
+          if (opt.id === 'spear' && !unlockedChars.includes('insect')) {
+            unlockedChars.push('insect');
+            localStorage.setItem('rimworld_unlockedchars', JSON.stringify(unlockedChars));
+            addNotif('⭐ 새 캐릭터 해금: 곤충의 신!', '#ff3333');
+          }
         }
       } else if (opt.type === 'passive') {
         if (!discovered.includes(opt.id)) { discovered.push(opt.id); localStorage.setItem('rimworld_discovered', JSON.stringify(discovered)); }

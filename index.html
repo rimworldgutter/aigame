@@ -106,6 +106,13 @@
     };
     Object.values(bgmTracks).forEach(a => { a.loop = true; a.volume = 0.4; });
 
+    const hurtSounds = {
+      gutter: new Audio('ohmygod.mp3'),
+      insect: new Audio('insectah.mp3'),
+      gutterDeath: new Audio('ohmygoddeath.mp3')
+    };
+    Object.values(hurtSounds).forEach(a => { a.loop = false; a.volume = 0.6; });
+
     let currentTrackName = null;
     function playBGM(name) {
       if (currentTrackName === name && (name === null || !bgmTracks[name].paused)) return;
@@ -180,6 +187,7 @@
     let sessionGold = 0;
     let charIdx = 0, charConfirmed = false;
     let playerChar = 'gutter'; // default
+    let lastHurtSoundT = 0;
     let chestAnim = null, chestRewardOpts = null, chestState = 'wait_open', chestGoldTarget = 0, chestGoldCurrent = 0;
     let notifs = [], highscore = localStorage.getItem('rimworld_hs') || 0;
 
@@ -714,11 +722,26 @@
       if (player.inv > 0 && !ignoreInv) return;
       const d = dmg * (1 - player.dmgRed);
       player.hp -= d; player.inv = ignoreInv ? 0 : 0.8;
+
+      // 피격 효과음 (1초 쿨타임)
+      if (gtime - lastHurtSoundT > 1.0) {
+        const snd = hurtSounds[player.char];
+        if (snd) {
+          snd.currentTime = 0;
+          snd.play().catch(e => console.log('Hurt sound play failed:', e));
+          lastHurtSoundT = gtime;
+        }
+      }
+
       cam.shake = Math.min(14, cam.shake + 7);
       for (let i = 0; i < 8; i++)addPart(player.x, player.y, { vx: rand(-200, 200), vy: rand(-240, 50), life: rand(0.2, 0.5), color: '#ff2200', sz: rand(4, 8) });
       addFT(player.x, player.y - 30, '-' + Math.round(d), '#ff4444');
       if (player.hp <= 0) {
         player.hp = 0; player.alive = false;
+        if (player.char === 'gutter') {
+          hurtSounds.gutterDeath.currentTime = 0;
+          hurtSounds.gutterDeath.play().catch(e => console.log(e));
+        }
         gstate = (gtime >= 600) ? 'win' : 'dead';
         gold += sessionGold;
         localStorage.setItem('rimworld_gold', gold);

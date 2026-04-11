@@ -90,6 +90,9 @@
     mkImg('Tynanright', 'Tynanright.png');
     mkImg('TynanBook', 'TynanBook.png');
     mkImg('gutterok', 'gutterok.png');
+    mkImg('insectface', 'insectface.png');
+    mkImg('insectleft', 'insectleft.png');
+    mkImg('insectright', 'insectright.png');
     mkImg('gold', 'gold.png');
 
     // ─── Audio ───────────────────────────────────────────
@@ -323,14 +326,17 @@
 
     // ─── Player ───────────────────────────────────────────
     function mkPlayer() {
-      const char = charIdx === 0 ? 'gutter' : 'tynan';
+      const char = charIdx === 0 ? 'gutter' : (charIdx === 1 ? 'tynan' : 'insect');
       const p = {
-        x: 0, y: 0, hp: char === 'gutter' ? 120 : 100, maxHp: char === 'gutter' ? 120 : 100,
+        x: 0, y: 0, hp: char === 'gutter' ? 120 : (char === 'insect' ? 90 : 100), maxHp: char === 'gutter' ? 120 : (char === 'insect' ? 90 : 100),
         lv: 1, xp: 0, xpNext: 10, spd: char === 'tynan' ? 150 : 250,
         weapons: [], passives: {}, inv: 0, alive: true, frame: 0, facing: 'right', char,
-        dmgMult: 1, regen: char === 'gutter' ? 1 : 0, magnet: 100, dmgRed: 0, projSpd: char === 'tynan' ? 1.4 : 1, duration: char === 'tynan' ? 1.4 : 1, lastDirAngle: 0
+        dmgMult: 1, regen: 0, magnet: 100, dmgRed: 0, projSpd: char === 'tynan' ? 1.4 : 1, duration: char === 'tynan' ? 1.4 : 1, lastDirAngle: 0
       };
-      p.weapons.push({ id: char === 'gutter' ? 'pistol' : 'knife', lv: 1, timer: 0, angle: 0, orbs: [] });
+      let w = 'knife';
+      if (char === 'gutter') w = 'pistol';
+      if (char === 'insect') w = 'spear';
+      p.weapons.push({ id: w, lv: 1, timer: 0, angle: 0, orbs: [] });
       return p;
     }
 
@@ -381,7 +387,8 @@
         return;
       }
       if (gstate === 'charsel') {
-        if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { charIdx = 1 - charIdx; sfx.play(700, 'sine', 0.03, 0.05); }
+        if (e.code === 'ArrowLeft') { charIdx = (charIdx + 2) % 3; sfx.play(700, 'sine', 0.03, 0.05); }
+        if (e.code === 'ArrowRight') { charIdx = (charIdx + 1) % 3; sfx.play(700, 'sine', 0.03, 0.05); }
         if (e.code === 'Enter' || e.code === 'Space') {
           startGame();
         }
@@ -403,6 +410,8 @@
           if (chestState === 'wait_open') {
             chestState = 'animating';
             chestAnim = { timer: 0, frame: 0, frameCount: 0 };
+            chestGoldTarget = randInt(100, 370);
+            chestGoldCurrent = 0;
             playBGM('chest');
           } else if (chestState === 'done') {
             for (const opt of chestRewardOpts) { applyOpt(opt, false); }
@@ -461,7 +470,9 @@
         else if (menuIdx === 2) gstate = 'collection';
         else if (menuIdx === 3) gstate = 'unlock';
       } else if (gstate === 'charsel') {
-        charIdx = mx < W / 2 ? 0 : 1;
+        if (mx < W / 2 - 150) charIdx = 0;
+        else if (mx > W / 2 + 150) charIdx = 2;
+        else charIdx = 1;
         startGame();
       } else if (gstate === 'dead') {
         if (mx > W / 2 - 60 && mx < W / 2 + 60 && my > 420 && my < 495) {
@@ -788,9 +799,10 @@
     function updateChestAnim() {
       if (gstate !== 'chestopen') return;
 
-      if (chestState === 'done') {
+      if (chestState === 'animating' || chestState === 'done') {
           if (chestGoldCurrent < chestGoldTarget) {
-              chestGoldCurrent += dt * 300;
+              // 12초 동안 골고루 차오르도록 속도 상향 (전체 타겟 기준 약 7-8초에 완료되게)
+              chestGoldCurrent += dt * 40;
               if (chestGoldCurrent > chestGoldTarget) chestGoldCurrent = chestGoldTarget;
           }
       }
@@ -806,15 +818,11 @@
           if (chestAnim.frame >= chestAnim.frameCount) {
             chestState = 'done';
             chestRewardOpts = generateChestOpts();
-            chestGoldTarget = randInt(100, 370);
-            chestGoldCurrent = 0;
             if (bgmTracks['chest']) { bgmTracks['chest'].pause(); bgmTracks['chest'].currentTime = 0; }
           }
         } else {
           chestState = 'done';
           chestRewardOpts = generateChestOpts();
-          chestGoldTarget = randInt(100, 370);
-          chestGoldCurrent = 0;
         }
       }
     }
@@ -867,7 +875,6 @@
         dx /= m; dy /= m; 
       }
       player.x += dx * player.spd * dt; player.y += dy * player.spd * dt;
-      if (player.regen > 0) player.hp = Math.min(player.maxHp, player.hp + player.regen * dt);
       if (player.inv > 0) player.inv -= dt;
 
       cam.x = lerp(cam.x, player.x, 6 * dt);
@@ -906,7 +913,7 @@
                 p.hits.add(e.id);
               }
               hurtEnemy(e, p.dmg); p.pc++;
-              if (p.kb) { const a = Math.atan2(e.y - p.y, e.x - p.x); e.x += Math.cos(a) * p.kb; e.y += Math.sin(a) * p.kb; }
+              if (p.kb && e.type !== 'warqueen') { const a = Math.atan2(e.y - p.y, e.x - p.x); e.x += Math.cos(a) * p.kb; e.y += Math.sin(a) * p.kb; }
               if (p.pierce !== -1 && p.pc > p.pierce) {
                 p.dead = true;
                 if (p.expl) explode(p.x, p.y, p.sz || 80, p.dmg);
@@ -1022,11 +1029,18 @@
       const bob = mv ? Math.sin(fr * 8) * 2.5 : Math.sin(fr * 2) * 0.6;
       ctx.translate(0, bob);
 
-      let imgKey = (char === 'gutter' ? 'gutter' : 'Tynan') + (facing === 'left' ? 'left' : 'right');
+      let baseKey = 'Tynan';
+      if (char === 'gutter') baseKey = 'gutter';
+      if (char === 'insect') baseKey = 'insect';
+      let imgKey = baseKey + (facing === 'left' ? 'left' : 'right');
       const img = imgs[imgKey];
 
       if (img && img.complete && img.naturalWidth > 0) {
-        ctx.drawImage(img, -24, -40, 48, 48);
+        if (char === 'insect') {
+          ctx.drawImage(img, -36, -56, 72, 72);
+        } else {
+          ctx.drawImage(img, -24, -40, 48, 48);
+        }
       } else {
         ctx.fillStyle = char === 'gutter' ? '#4488cc' : '#ffcc44'; ctx.fillRect(-14, -32, 28, 36);
         ctx.fillStyle = '#f0c090'; ctx.beginPath(); ctx.arc(0, -38, 10, 0, Math.PI * 2); ctx.fill();
@@ -1298,6 +1312,8 @@
         if (mx > bx && mx < bx + bw && my > by && my < by + bh) {
           chestState = 'animating';
           chestAnim = { timer: 0, frame: 0, frameCount: 0 };
+          chestGoldTarget = randInt(100, 370);
+          chestGoldCurrent = 0;
           playBGM('chest');
         }
       } else if (chestState === 'done') {
@@ -1314,7 +1330,6 @@
     }
     function drawChestOpen() {
       ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0, 0, W, H);
-      // 빛나는 배경 원
       const t = performance.now() / 1000;
       ctx.save(); ctx.translate(W / 2, H / 2);
       const grad = ctx.createRadialGradient(0, 0, 20, 0, 0, 260);
@@ -1343,8 +1358,7 @@
         const img = imgs.chestanimation;
         if (img && img.complete && img.naturalWidth > 0 && chestAnim) {
           const cols = 16;
-          const fw = 256;
-          const fh = 256;
+          const fw = 256; const fh = 256;
           const f = Math.min(Math.max(0, chestAnim.frame), 274);
           const col = f % cols;
           const row = Math.floor(f / cols);
@@ -1357,70 +1371,60 @@
 
       } else if (chestState === 'done') {
         const ce = imgs.chestend;
-      if (ce && ce.complete && ce.naturalWidth > 0) {
-        ctx.save(); ctx.translate(W / 2, H / 2 - 30);
-        ctx.drawImage(ce, -140, -140, 280, 280);
-        ctx.restore();
-      }
-
-      if (chestRewardOpts) {
-        const gap = 120;
-        const sx = W / 2 - gap;
-        for (let i = 0; i < 3; i++) {
-          const opt = chestRewardOpts[i];
-          if (!opt) continue;
-          const cx = sx + i * gap;
-          const cy = H / 2 - 80 + Math.sin(t * 3 + i) * 8;
-
-          ctx.save();
-          ctx.shadowBlur = 15; ctx.shadowColor = '#fff';
-          let iconImg = null, txt = '';
-          if (opt.type === 'weapon') {
-            iconImg = WDEFS[opt.id].icon_key ? imgs[WDEFS[opt.id].icon_key] : null;
-            txt = '';
-          } else if (opt.type === 'heal') {
-            txt = '❤️치료';
-          } else if (opt.type === 'gold') {
-            iconImg = imgs.gold; txt = '💰금화';
-          }
-
-          if (iconImg && iconImg.complete) {
-            ctx.drawImage(iconImg, cx - 30, cy - 30, 60, 60);
-          } else {
-            ctx.fillStyle = '#fff'; ctx.font = '30px serif'; ctx.textAlign = 'center';
-            ctx.fillText(opt.icon || '?', cx, cy + 10);
-          }
-          ctx.shadowBlur = 0;
-          if (txt) {
-            ctx.fillStyle = '#ffd700'; ctx.font = 'bold 16px Courier New'; ctx.textAlign = 'center';
-            ctx.fillText(txt, cx, cy + 48);
-          }
+        if (ce && ce.complete && ce.naturalWidth > 0) {
+          ctx.save(); ctx.translate(W / 2, H / 2 - 30);
+          ctx.drawImage(ce, -140, -140, 280, 280);
           ctx.restore();
         }
-      }
-
-      if (chestState === 'done') {
-        const displayGold = Math.floor(chestGoldCurrent);
-        ctx.fillStyle = '#ffd700'; ctx.font = 'bold 36px Courier New'; ctx.textAlign = 'center';
-        ctx.fillText(displayGold + ' G', W / 2, H / 2 + 155);
-
-        ctx.textAlign = 'right';
-        ctx.fillText(displayGold, W / 2 + 10, 80);
-        if (imgs.gold && imgs.gold.complete) {
-          ctx.drawImage(imgs.gold, W / 2 + 20, 50, 36, 36);
-        } else {
-          ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(W / 2 + 38, 68, 15, 0, Math.PI * 2); ctx.fill();
+        if (chestRewardOpts) {
+          const gap = 120;
+          const sx = W / 2 - gap;
+          for (let i = 0; i < 3; i++) {
+            const opt = chestRewardOpts[i];
+            if (!opt) continue;
+            const cx = sx + i * gap;
+            const cy = H / 2 - 80 + Math.sin(t * 3 + i) * 8;
+            ctx.save();
+            ctx.shadowBlur = 15; ctx.shadowColor = '#fff';
+            let iconImg = null, txt = '';
+            if (opt.type === 'weapon') {
+              iconImg = WDEFS[opt.id].icon_key ? imgs[WDEFS[opt.id].icon_key] : null;
+              txt = '';
+            } else if (opt.type === 'heal') {
+              txt = '❤️치료';
+            } else if (opt.type === 'gold') {
+              iconImg = imgs.gold; txt = '💰금화';
+            }
+            if (iconImg && iconImg.complete) {
+              ctx.drawImage(iconImg, cx - 30, cy - 30, 60, 60);
+            } else {
+              ctx.fillStyle = '#fff'; ctx.font = '30px serif'; ctx.textAlign = 'center';
+              ctx.fillText(opt.icon || '?', cx, cy + 10);
+            }
+            ctx.shadowBlur = 0;
+            if (txt) {
+              ctx.fillStyle = '#ffd700'; ctx.font = 'bold 16px Courier New'; ctx.textAlign = 'center';
+              ctx.fillText(txt, cx, cy + 48);
+            }
+            ctx.restore();
+          }
         }
       }
 
-      const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 180;
-      const hov = (mouseX > bx && mouseX < bx + bw && mouseY > by && mouseY < by + bh);
-      ctx.fillStyle = hov ? '#ffd700' : '#e6c200';
-      rr(bx, by, bw, bh, 10); ctx.fill();
-      ctx.fillStyle = '#000'; ctx.font = 'bold 22px Courier New'; ctx.textAlign = 'center';
-      ctx.fillText('완 료', W / 2, by + 32);
+      // 골드 카운팅 표시 (공통)
+      const displayGoldVal = Math.floor(chestGoldCurrent);
+      ctx.fillStyle = '#ffd700'; ctx.font = 'bold 36px Courier New'; ctx.textAlign = 'center';
+      ctx.fillText(displayGoldVal + ' G', W / 2, H / 2 + 110);
+
+      if (chestState === 'done') {
+        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 180;
+        const hov = (mouseX > bx && mouseX < bx + bw && mouseY > by && mouseY < by + bh);
+        ctx.fillStyle = hov ? '#ffd700' : '#e6c200';
+        rr(bx, by, bw, bh, 10); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.font = 'bold 22px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText('완 료', W / 2, by + 32);
+      }
     }
-}
     function drawOptions() {
       ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, 0, W, H);
       ctx.save(); ctx.textAlign = 'center';
@@ -1500,18 +1504,19 @@
       ctx.save(); ctx.textAlign = 'center';
       ctx.fillStyle = '#fff'; ctx.font = 'bold 36px Courier New'; ctx.fillText('캐릭터 선택', W / 2, 80);
       const chars = [
-        { id: 'gutter', name: '거터', img: 'gutterright' },
-        { id: 'tynan', name: '타이난', img: 'Tynanright' }
+        { id: 'gutter', name: '거터', img: 'gutterright', color: '#fff', font: 'bold 24px Courier New' },
+        { id: 'tynan', name: '타이난', img: 'Tynanright', color: '#fff', font: 'bold 24px Courier New' },
+        { id: 'insect', name: '곤충의 신에게 복종하라', img: 'insectface', color: '#ff3333', font: 'bold 18px Courier New' }
       ];
       chars.forEach((c, i) => {
         const selected = charIdx === i;
-        const x = W / 2 + (i === 0 ? -250 : 250), y = H / 2 - 50;
+        const x = W / 2 + (i === 0 ? -300 : (i === 1 ? 0 : 300)), y = H / 2 - 50;
         ctx.fillStyle = selected ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.3)';
-        rr(x - 180, y - 100, 360, 420, 15); ctx.fill();
+        rr(x - 130, y - 100, 260, 420, 15); ctx.fill();
         ctx.strokeStyle = selected ? '#ffd700' : '#444'; ctx.lineWidth = selected ? 4 : 2; ctx.stroke();
         const img = imgs[c.img];
         if (img && img.complete) ctx.drawImage(img, x - 50, y - 70, 100, 100);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Courier New'; ctx.fillText(c.name, x, y + 60);
+        ctx.fillStyle = c.color; ctx.font = c.font; ctx.fillText(c.name, x, y + 60);
       });
       ctx.restore();
     }
@@ -1631,10 +1636,8 @@
           ctx.fillRect(-w / 2, -h / 2, w, h);
           ctx.restore();
         }
-        if (hp < mhp * 0.99) hpBar(-13, -h / 2 - 6, 26, 3, hp / mhp);
       } else {
         ctx.fillStyle = freezeTimer > 0 ? '#4488ff' : '#aa9977'; ctx.fillRect(-15, -15, 30, 30);
-        if (hp < mhp * 0.99) hpBar(-13, -22, 26, 3, hp / mhp);
       }
       ctx.restore();
     }
@@ -1779,9 +1782,9 @@
           let iName = it.type;
           if (it.type === 'magnet') iName = imgs['magnet_icon'] && imgs['magnet_icon'].complete ? 'magnet_icon' : (imgs['magnet'] && imgs['magnet'].complete ? 'magnet' : 'magnet');
           if (imgs[iName] && imgs[iName].complete) {
-            ctx.drawImage(imgs[iName], -18, -18, 36, 36);
+            ctx.drawImage(imgs[iName], -27, -27, 54, 54);
           } else {
-            ctx.fillStyle = it.type === 'cheese' ? '#ffcc00' : '#4aafff'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = it.type === 'cheese' ? '#ffcc00' : '#4aafff'; ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
           }
         } else if (it.type === 'gold') {
           ctx.shadowBlur = 15; ctx.shadowColor = '#ffd700';
@@ -1797,7 +1800,7 @@
           const pulse = 0.88 + Math.sin(gtime * 5) * 0.12;
           ctx.scale(pulse, pulse);
           if (imgs.chest && imgs.chest.complete && imgs.chest.naturalWidth > 0) {
-            ctx.drawImage(imgs.chest, -22, -22, 44, 44);
+            ctx.drawImage(imgs.chest, -50, -16, 100, 32);
           } else {
             // fallback: 상자 모양 그리기
             ctx.fillStyle = '#8b6914'; ctx.fillRect(-18, -14, 36, 28);

@@ -256,8 +256,8 @@
     let playerChar = 'gutter'; // default
     let lastHurtSoundT = 0;
     let chestAnim = null, chestRewardOpts = null, chestState = 'wait_open', chestGoldTarget = 0, chestGoldCurrent = 0;
-    let notifs = [], highscore = localStorage.getItem('rimworld_hs') || 0;
-    let highLevel = parseInt(localStorage.getItem('rimworld_hl') || '1');
+    let notifs = [], highscore = parseInt(localStorage.getItem('rimworld_hs') || '0');
+    let highLevel = parseInt(localStorage.getItem('rimworld_hl') || '0');
     let weaponDmgLog = {}, weaponTimeLog = {}, consumableLog = {};
     let currentWeaponId = null, prevHighscore = 0;
 
@@ -2802,7 +2802,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffd700'; ctx.font = 'bold 22px Courier New';
       ctx.shadowColor = '#000'; ctx.shadowBlur = 5;
-      ctx.fillText(`HIGH SCORE : ${highLevel}`, W - 30, 48);
+      ctx.fillText(`HIGH SCORE : ${highscore}`, W - 30, 48);
       ctx.shadowBlur = 0;
 
       // Top Bar (Gold, Exit, Options)

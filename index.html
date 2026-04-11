@@ -58,6 +58,11 @@
     mkImg('warqueenleft', 'warqueenleft.png');
     mkImg('warqueenright', 'warqueenright.png');
     mkImg('bow', 'bow.png');
+    mkImg('candle', 'candle.png');
+    mkImg('cheese', 'cheese.png');
+    mkImg('powerbeam', 'powerbeam.png');
+    mkImg('bangjong', 'bangjong.png');
+    mkImg('magnet_icon', 'magnet.png');
     mkImg('spear', 'spear.png');
     mkImg('grenade', 'grenade.png');
     mkImg('flamegun', 'flamegun.png');
@@ -166,12 +171,13 @@
     let dt = 0, lastT = 0, gtime = 0, kills = 0, totalXP = 0;
     let player, enemies, projectiles, gems, particles, ftexts, vfx, items, levelupOpts;
     let spawnT = 0, mouseX = W / 2, mouseY = H / 2, magnetT = 0, circleT = 0, bgmVol = 0.4, sfxVol = 0.6, riceSpawnT = 30;
+    let candleSpawnT = 10, freezeTimer = 0;
     let menuIdx = 0, menuItems = ['시작', '강화', '컬렉션', '잠금 해제'];
     let gold = parseInt(localStorage.getItem('rimworld_gold') || '0');
     let sessionGold = 0;
     let charIdx = 0, charConfirmed = false;
     let playerChar = 'gutter'; // default
-    let chestAnim = null, chestRewardOpts = null, chestState = 'wait_open';
+    let chestAnim = null, chestRewardOpts = null, chestState = 'wait_open', chestGoldTarget = 0, chestGoldCurrent = 0;
     let notifs = [], highscore = localStorage.getItem('rimworld_hs') || 0;
 
     function addNotif(txt, col) { notifs.unshift({ txt, col: col || '#fff', t: 5 }); if (notifs.length > 5) notifs.pop(); }
@@ -296,6 +302,7 @@
     };
 
     const EDEFS = {
+      candle: { name: '촛대', hp: 10, spd: 0, dmg: 0, xp: 0, sz: 20, type: 'candle', atkRng: 0, atkCd: 9999, isCandle: true },
       daramg: { name: '다람쥐', hp: 35, spd: 110, dmg: 5, xp: 3, sz: 12, type: 'daramg', atkRng: 25, atkCd: 0.8 },
       yorkshire: { name: '요크셔', hp: 35, spd: 100, dmg: 8, xp: 4, sz: 14, type: 'yorkshire', atkRng: 25, atkCd: 1.0 },
       pigskin: { name: '피그스킨', hp: 35, spd: 85, dmg: 12, xp: 6, sz: 16, type: 'pigskin', atkRng: 30, atkCd: 1.2 },
@@ -399,6 +406,9 @@
             playBGM('chest');
           } else if (chestState === 'done') {
             for (const opt of chestRewardOpts) { applyOpt(opt, false); }
+            sessionGold += chestGoldTarget;
+            gold += chestGoldTarget; localStorage.setItem('rimworld_gold', gold);
+            addNotif('+' + chestGoldTarget + ' 금화!', '#ffd700');
             gstate = 'playing';
             addNotif('보물을 모두 획득했습니다!', '#00ff88');
           }
@@ -520,6 +530,11 @@
         spawnEnemy('ricemonkey');
         addNotif('⚠️ 우우우우 쌀쌀쌀', '#ffff00');
         riceSpawnT = gtime + rand(60, 240); // 1~4분 뒤 재생성
+      }
+      
+      if (gtime >= candleSpawnT && gstate === 'playing') {
+        spawnEnemy('candle');
+        candleSpawnT = gtime + rand(10, 20); // 10~20초마다 촛대 재생성
       }
       const prevM = Math.floor((gtime - dt) / 60), curM = Math.floor(gtime / 60);
       if (curM > prevM && curM > 0) {
@@ -660,6 +675,13 @@
     function killEnemy(e) {
       e.dead = true; kills++;
       sfx.death();
+      if (e.isCandle) {
+        const drops = ['cheese', 'magnet', 'powerbeam', 'bangjong'];
+        const drop = pick(drops);
+        items.push({ x: e.x, y: e.y, type: drop, life: 60 });
+        for (let i = 0; i < 8; i++) addPart(e.x, e.y, { vx: rand(-100, 100), vy: rand(-100, 10), life: rand(0.3, 0.6), color: '#ffffff', sz: rand(3, 6) });
+        return;
+      }
       if (e.type === 'warqueen') {
         gstate = 'win';
         gold += sessionGold;
@@ -765,23 +787,34 @@
     // ─── Update ──────────────────────────────────────────
     function updateChestAnim() {
       if (gstate !== 'chestopen') return;
+
+      if (chestState === 'done') {
+          if (chestGoldCurrent < chestGoldTarget) {
+              chestGoldCurrent += dt * 300;
+              if (chestGoldCurrent > chestGoldTarget) chestGoldCurrent = chestGoldTarget;
+          }
+      }
+
       if (chestState === 'animating') {
         if (!chestAnim) return;
         const img = imgs.chestanimation;
         if (img && img.complete && img.naturalWidth > 0) {
           if (!chestAnim.frameCount) chestAnim.frameCount = Math.max(1, Math.round(img.naturalWidth / img.naturalHeight));
           chestAnim.timer += dt;
-          // 275프레임을 약 9초에 재생 (≈30fps)
-          const fps = Math.max(1, chestAnim.frameCount / 9);
+          const fps = Math.max(1, chestAnim.frameCount / 12.0);
           chestAnim.frame = Math.floor(chestAnim.timer * fps);
           if (chestAnim.frame >= chestAnim.frameCount) {
             chestState = 'done';
             chestRewardOpts = generateChestOpts();
+            chestGoldTarget = randInt(100, 370);
+            chestGoldCurrent = 0;
             if (bgmTracks['chest']) { bgmTracks['chest'].pause(); bgmTracks['chest'].currentTime = 0; }
           }
         } else {
           chestState = 'done';
           chestRewardOpts = generateChestOpts();
+          chestGoldTarget = randInt(100, 370);
+          chestGoldCurrent = 0;
         }
       }
     }
@@ -820,6 +853,8 @@
           enemies.push({ ...def, x: ex, y: ey, spd: 0, hp: def.hp * 2, maxHp: def.hp * 2, atkT: 0, frame: 0, flash: 0, dead: false, xpVal: def.xp, id: Math.random() });
         }
       }
+
+      if (freezeTimer > 0) freezeTimer -= dt;
 
       let dx = 0, dy = 0;
       if (keys['KeyW'] || keys['ArrowUp']) dy = -1;
@@ -890,6 +925,7 @@
       for (const e of enemies) {
         if (e.dead) continue;
         e.frame += dt; if (e.flash > 0) e.flash -= dt;
+        if (freezeTimer > 0 && !e.isCandle) continue; // FREEZE!
         const ex = player.x - e.x, ey = player.y - e.y, ed = Math.hypot(ex, ey);
         if (ex < -2) e.facing = 'left'; else if (ex > 2) e.facing = 'right';
         if (ed > e.atkRng) { e.x += (ex / ed) * e.spd * dt; e.y += (ey / ed) * e.spd * dt; }
@@ -929,7 +965,31 @@
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i]; it.life -= dt;
         if (Math.hypot(player.x - it.x, player.y - it.y) < 35) {
-          if (it.type === 'magnet') { for (const g of gems) g.magnetized = true; }
+          if (['cheese', 'magnet', 'powerbeam', 'bangjong'].includes(it.type)) {
+            if (it.type === 'magnet') { 
+              for (const g of gems) g.magnetized = true; 
+              addNotif('다먹지에: 주변 보석 흡수!', '#4aafff');
+            } else if (it.type === 'cheese') {
+              player.hp = Math.min(player.maxHp, player.hp + 30);
+              addNotif('치즈: 체력 30 회복!', '#ff4444');
+            } else if (it.type === 'powerbeam') {
+              for (const e of enemies) {
+                if (!e.dead && !e.boss && !e.isCandle && e.type !== 'warqueen') {
+                  const s = toS(e.x, e.y);
+                  if (s.x > -100 && s.x < W+100 && s.y > -100 && s.y < H+100) { 
+                    vfx.push({ type: 'mortar_fire', x: e.x, y: e.y, r: 50, life: 0.5, maxL: 0.5, dmg:0 }); 
+                    killEnemy(e); 
+                  }
+                }
+              }
+              addNotif('궤도폭격: 주변 적 섬멸!', '#ff0000');
+              cam.shake += 20;
+            } else if (it.type === 'bangjong') {
+              freezeTimer = 10;
+              addNotif('방송종료: 10초간 적 빙결!', '#00ffff');
+            }
+            sfx.levelup();
+          }
           if (it.type === 'gold') { sessionGold += 50; sfx.levelup(); addNotif('+50 금화!', '#ffd700'); }
           if (it.type === 'chest') {
             chestState = 'wait_open';
@@ -1241,6 +1301,9 @@
         const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 180;
         if (mx > bx && mx < bx + bw && my > by && my < by + bh) {
           for (const opt of chestRewardOpts) { applyOpt(opt, false); }
+          sessionGold += chestGoldTarget;
+          gold += chestGoldTarget; localStorage.setItem('rimworld_gold', gold);
+          addNotif('+' + chestGoldTarget + ' 금화!', '#ffd700');
           gstate = 'playing';
           addNotif('보물을 모두 획득했습니다!', '#00ff88');
         }
@@ -1301,14 +1364,14 @@
           const opt = chestRewardOpts[i];
           if (!opt) continue;
           const cx = sx + i * gap;
-          const cy = H / 2 - 110 + Math.sin(t * 3 + i) * 8;
+          const cy = H / 2 - 80 + Math.sin(t * 3 + i) * 8;
 
           ctx.save();
           ctx.shadowBlur = 15; ctx.shadowColor = '#fff';
           let iconImg = null, txt = '';
           if (opt.type === 'weapon') {
             iconImg = WDEFS[opt.id].icon_key ? imgs[WDEFS[opt.id].icon_key] : null;
-            txt = opt.nlv === 1 ? '✨새 무기!' : '⬆️Lv.' + opt.nlv;
+            txt = '';
           } else if (opt.type === 'heal') {
             txt = '❤️치료';
           } else if (opt.type === 'gold') {
@@ -1322,9 +1385,25 @@
             ctx.fillText(opt.icon || '?', cx, cy + 10);
           }
           ctx.shadowBlur = 0;
-          ctx.fillStyle = '#ffd700'; ctx.font = 'bold 16px Courier New'; ctx.textAlign = 'center';
-          ctx.fillText(txt, cx, cy + 48);
+          if (txt) {
+            ctx.fillStyle = '#ffd700'; ctx.font = 'bold 16px Courier New'; ctx.textAlign = 'center';
+            ctx.fillText(txt, cx, cy + 48);
+          }
           ctx.restore();
+        }
+      }
+
+      if (chestState === 'done') {
+        const displayGold = Math.floor(chestGoldCurrent);
+        ctx.fillStyle = '#ffd700'; ctx.font = 'bold 36px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText(displayGold + ' G', W / 2, H / 2 + 155);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(displayGold, W / 2 + 10, 80);
+        if (imgs.gold && imgs.gold.complete) {
+          ctx.drawImage(imgs.gold, W / 2 + 20, 50, 36, 36);
+        } else {
+          ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(W / 2 + 38, 68, 15, 0, Math.PI * 2); ctx.fill();
         }
       }
 
@@ -1680,14 +1759,16 @@
       for (const it of items) {
         const s = toS(it.x, it.y); if (s.x < -20 || s.x > W + 20 || s.y < -20 || s.y > H + 20) continue;
         ctx.save(); ctx.translate(s.x, s.y);
-        if (it.type === 'magnet') {
-          ctx.shadowBlur = 20; ctx.shadowColor = '#4aafff';
-          const pulse = 0.9 + Math.sin(gtime * 10) * 0.1;
-          ctx.scale(pulse, pulse);
-          if (imgs.magnet && imgs.magnet.complete && imgs.magnet.naturalWidth > 0) {
-            ctx.drawImage(imgs.magnet, -18, -18, 36, 36);
+        
+        if (['cheese', 'magnet', 'powerbeam', 'bangjong'].includes(it.type)) {
+          ctx.shadowBlur = 15; ctx.shadowColor = it.type === 'magnet' ? '#4aafff' : '#fff';
+          const pulse = 0.9 + Math.sin(gtime * 10) * 0.1; ctx.scale(pulse, pulse);
+          let iName = it.type;
+          if (it.type === 'magnet') iName = imgs['magnet_icon'] && imgs['magnet_icon'].complete ? 'magnet_icon' : (imgs['magnet'] && imgs['magnet'].complete ? 'magnet' : 'magnet');
+          if (imgs[iName] && imgs[iName].complete) {
+            ctx.drawImage(imgs[iName], -18, -18, 36, 36);
           } else {
-            ctx.fillStyle = '#4aafff'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = it.type === 'cheese' ? '#ffcc00' : '#4aafff'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
           }
         } else if (it.type === 'gold') {
           ctx.shadowBlur = 15; ctx.shadowColor = '#ffd700';

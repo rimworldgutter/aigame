@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>림월드 서바이버즈 조합표</title>
+    <style>
+        body {
+            background: #0f1221;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+        h1 {
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+            margin-bottom: 40px;
+            font-size: 32px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            max-width: 1100px;
+        }
+        .row {
+            background: rgba(40, 50, 90, 0.3);
+            border: 2px solid #3a4a7a;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+        .row:hover {
+            transform: scale(1.02);
+            background: rgba(50, 60, 110, 0.4);
+            border-color: #ffd700;
+        }
+        .icon {
+            width: 64px;
+            height: 64px;
+            background: #000;
+            border: 1.5px solid #2a3a6a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .icon img {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+        }
+        .symbol {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0 20px;
+            color: #d79b29;
+        }
+        .result {
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <h1>🛸 RIMWORLD SURVIVORS EVOLUTION CHART</h1>
+    <div class="grid">
+        <!-- 1 -->
+        <div class="row">
+            <div class="icon"><img src="gutterok.png" alt="무기"></div>
+            <div class="symbol">+</div>
+            <div class="icon"><img src="blackheart.png" alt="장신구"></div>
+            <div class="symbol">=</div>
+            <div class="icon result"><img src="gutterrage.png" alt="결과"></div>
+        </div>
+        <!-- 2 -->
+        <div class="row">
+            <div class="icon"><img src="bow.png" alt="무기"></div>
+            <div class="symbol">+</div>
+            <div class="icon"><img src="tome.png" alt="장신구"></div>
+            <div class="symbol">=</div>
+            <div class="icon result"><img src="duckkov.png" alt="결과"></div>
+        </div>
+        <!-- 3 -->
+        <div class="row">
+            <div class="icon"><img src="spear.png" alt="무기"></div>
+            <div class="symbol">+</div>
+            <div class="icon"><img src="bracer.png" alt="장신구"></div>
+            <div class="symbol">=</div>
+            <div class="icon result"><img src="1000year.png" alt="결과"></div>
+        </div>
+        <!-- 4 -->
+        <div class="row">
+            <div class="icon"><img src="longsword.png" alt="무기"></div>
+            <div class="symbol">+</div>
+            <div class="icon"><img src="redheart.png" alt="장신구"></div>
+            <div class="symbol">=</div>
+            <div class="icon result"><img src="danzo.png" alt="결과"></div>
+        </div>
+        <!-- 5 -->
+        <div class="row">
+            <div class="icon"><img src="lightning.png" alt="무기"></div>
+            <div class="symbol">+</div>
+            <div class="icon"><img src="duplicator.png" alt="장신구"></div>
+            <div class="symbol">=</div>
+            <div class="icon result"><img src="stoneshard.jpg" alt="결과"></div>
+        </div>
+        <!-- 6 -->
+        <div class="row">
+            <div class="icon"><img src="flamegun.png" alt="무기"></div>
+            <div class="symbol">+</div>
+            <div class="icon"><img src="spinach.png" alt="장신구"></div>
+            <div class="symbol">=</div>
+            <div class="icon result"><img src="diablohellfire.png" alt="결과"></div>
+        </div>
+        <!-- 7 -->
+        <div class="row">
+            <div class="icon"><img src="mortar.png" alt="무기"></div>
+            <div class="symbol">+</div>
+            <div class="icon"><img src="attractorb.png" alt="장신구"></div>
+            <div class="symbol">=</div>
+            <div class="icon result"><img src="pazizik.png" alt="결과"></div>
+        </div>
+        <!-- 8 -->
+        <div class="row">
+            <div class="icon"><img src="TynanBook.png" alt="무기"></div>
+            <div class="symbol">+</div>
+            <div class="icon"><img src="spellbinder.png" alt="장신구"></div>
+            <div class="symbol">=</div>
+            <div class="icon result"><img src="rimworlddlc.png" alt="결과"></div>
+        </div>
+    </div>
+</body>
+</html>

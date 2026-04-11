@@ -56,6 +56,9 @@
     mkImg('hivequeen', 'hivequeen.png');
     mkImg('warqueenleft', 'warqueenleft.png');
     mkImg('warqueenright', 'warqueenright.png');
+    mkImg('shambler', 'Shambler.webp');
+    mkImg('diabolusleft', 'diabolusleft.png');
+    mkImg('diabolusright', 'diabolusright.png');
     mkImg('bow', 'bow.png');
     mkImg('candle', 'candle.png');
     mkImg('cheese', 'cheese.png');
@@ -110,6 +113,8 @@
     mkImg('duckkov', 'duckkov.png');
     mkImg('1000year', '1000year.png');
     mkImg('danzo', 'danzo.png');
+    mkImg('endingbg', 'ending.png');
+    mkImg('endingbtn', 'endingbutton.png');
     mkImg('stoneshard', 'stoneshard.jpg');
     mkImg('hellfire', 'diablohellfire.png');
     mkImg('pazizik', 'pazizik.png');
@@ -127,6 +132,7 @@
       raid1: new Audio('raid1.mp3'),
       raid2: new Audio('raid2.mp3'),
       raid3: new Audio('raid3.mp3'),
+      anomaly: new Audio('anomalybgm.mp3'),
       ending: new Audio('ending.mp3'),
       chest: new Audio('chestbgm.mp3'),
       ryoiki: new Audio('RyoikiTenkai.mp3')
@@ -142,6 +148,7 @@
     Object.values(hurtSounds).forEach(a => { a.loop = false; a.volume = 0.6; });
     const sfxGuilty = new Audio('guilty.mp3'); sfxGuilty.volume = 0.8;
     const sfxPazizik = new Audio('chzzksound.mp3'); sfxPazizik.volume = 0.7;
+    const sfxUnlock = new Audio('omtidomtidom.mp3'); sfxUnlock.volume = 0.8;
 
     let currentTrackName = null;
     function playBGM(name) {
@@ -241,6 +248,7 @@
       { id: '4_weapons', desc: '동시에 무기 4개를 소지합니다.', reward: 'longsword', rewardName: '장검' },
       { id: 'kills_1000', desc: '누적 1,000마리의 몬스터를 처치합니다.', reward: 'wings', rewardName: '날개' },
       { id: 'kill_elite', desc: '엘리트 몬스터를 최초 처치합니다.', reward: 'lightning', rewardName: '번개반지' },
+      { id: 'kill_diabolus', desc: '디아볼루스 처치', reward: '???', rewardName: '???' },
       { id: 'clear_game', desc: '워퀸을 처치합니다.', reward: 'hyper_mode', rewardName: '하이퍼 모드 언락' }
     ];
     let sessionGold = 0;
@@ -249,6 +257,7 @@
     let lastHurtSoundT = 0;
     let chestAnim = null, chestRewardOpts = null, chestState = 'wait_open', chestGoldTarget = 0, chestGoldCurrent = 0;
     let notifs = [], highscore = localStorage.getItem('rimworld_hs') || 0;
+    let highLevel = parseInt(localStorage.getItem('rimworld_hl') || '1');
     let weaponDmgLog = {}, weaponTimeLog = {}, consumableLog = {};
     let currentWeaponId = null, prevHighscore = 0;
 
@@ -345,85 +354,84 @@
 
     const WDEFS = {
       pistol: {
-        id: 'pistol', name: '거찮은가', icon: 'gutterok.png', icon_key: 'gutterok', color: '#fff', cd: 1.0, maxLv: 5, desc: '주변을 번갈아 타격합니다.', lv: [
-          { dmg: 40, cnt: 1, rng: 240, spd: 0, cd: 2.0 },
-          { dmg: 50, cnt: 2, rng: 260, spd: 0, cd: 1.9 },
-          { dmg: 65, cnt: 3, rng: 280, spd: 0, cd: 1.8 },
-          { dmg: 85, cnt: 4, rng: 300, spd: 0, cd: 1.7 },
-          { dmg: 110, cnt: 5, rng: 320, spd: 0, cd: 1.6 }
+        id: 'pistol', name: '거찮은가', icon: 'gutterok.png', icon_key: 'gutterok', color: '#fff', cd: 1.35, maxLv: 5, desc: '주변을 번갈아 타격합니다.', lv: [
+          { dmg: 10, cnt: 1, rng: 250, spd: 0, cd: 1.35, shotInterval: 0.1, kb: 10, pierce: -1 },
+          { dmg: 10, cnt: 2, rng: 250, spd: 0, cd: 1.35, shotInterval: 0.1, kb: 10, pierce: -1 },
+          { dmg: 15, cnt: 2, rng: 250, spd: 0, cd: 1.35, shotInterval: 0.1, kb: 10, pierce: -1 },
+          { dmg: 20, cnt: 2, rng: 275, spd: 0, cd: 1.35, shotInterval: 0.1, kb: 10, pierce: -1 },
+          { dmg: 25, cnt: 2, rng: 275, spd: 0, cd: 1.35, shotInterval: 0.1, kb: 10, pierce: -1 }
         ]
       },
       knife: {
         id: 'knife', name: '게임 기획의 정석', icon: 'TynanBook.png', icon_key: 'TynanBook', color: '#88aaff', isAura: true, maxLv: 5, desc: 'Tynan의 저서가 주변을 돌며 적을 타격합니다.', lv: [
-          { dmg: 18, cnt: 2, rng: 85, rot: 2.5, cd: 1.6 },
-          { dmg: 22, cnt: 3, rng: 100, rot: 3, cd: 1.5 },
-          { dmg: 28, cnt: 4, rng: 115, rot: 3.5, cd: 1.4 },
-          { dmg: 36, cnt: 5, rng: 130, rot: 4, cd: 1.3 },
-          { dmg: 48, cnt: 6, rng: 145, rot: 4.5, cd: 1.2 }
+          { dmg: 10, cnt: 2, rng: 85, rot: 2.5, cd: 3.0, dur: 3.0, shotInterval: 0, kb: 10, hitDelay: 1.7 },
+          { dmg: 10, cnt: 3, rng: 85, rot: 2.5, cd: 3.0, dur: 3.0, shotInterval: 0, kb: 10, hitDelay: 1.7 },
+          { dmg: 10, cnt: 3, rng: 106.25, rot: 3.25, cd: 3.0, dur: 3.0, shotInterval: 0, kb: 10, hitDelay: 1.7 },
+          { dmg: 20, cnt: 3, rng: 106.25, rot: 3.25, cd: 3.0, dur: 3.5, shotInterval: 0, kb: 10, hitDelay: 1.7 },
+          { dmg: 20, cnt: 4, rng: 106.25, rot: 3.25, cd: 3.0, dur: 3.5, shotInterval: 0, kb: 10, hitDelay: 1.7 }
         ]
       },
       bow: {
         id: 'bow', name: '장궁', icon: 'bow.png', icon_key: 'bow', color: '#aa8844', maxLv: 5, desc: '가장 가까운 적을 공격하며 밀쳐냅니다.', lv: [
-          { dmg: 45, cnt: 1, spd: 650, rng: 550, cd: 1.6, kb: 10 },
-          { dmg: 60, cnt: 3, spd: 700, rng: 600, cd: 1.4, kb: 15 },
-          { dmg: 80, cnt: 5, spd: 700, rng: 600, cd: 1.2, kb: 20 },
-          { dmg: 110, cnt: 7, spd: 750, rng: 650, cd: 1.0, kb: 25 },
-          { dmg: 150, cnt: 9, spd: 750, rng: 650, cd: 0.8, kb: 30 }
+          { dmg: 10, cnt: 1, spd: 650, rng: 550, cd: 1.2, shotInterval: 0.1, kb: 10, pierce: 1 },
+          { dmg: 10, cnt: 2, spd: 650, rng: 550, cd: 1.2, shotInterval: 0.1, kb: 10, pierce: 1 },
+          { dmg: 10, cnt: 2, spd: 650, rng: 550, cd: 1.0, shotInterval: 0.1, kb: 10, pierce: 1 },
+          { dmg: 10, cnt: 3, spd: 650, rng: 550, cd: 1.0, shotInterval: 0.1, kb: 10, pierce: 1 },
+          { dmg: 20, cnt: 3, spd: 650, rng: 550, cd: 1.0, shotInterval: 0.1, kb: 10, pierce: 1 }
         ]
       },
       spear: {
         id: 'spear', name: '투창', icon: 'spear.png', icon_key: 'spear', color: '#cccccc', maxLv: 5, desc: '바라보는 방향으로 강력한 투창을 던집니다.', lv: [
-          { dmg: 70, cnt: 2, spd: 500, rng: 1450, cd: 3.0, pierce: -1 },
-          { dmg: 90, cnt: 4, spd: 550, rng: 1600, cd: 2.8, pierce: -1 },
-          { dmg: 120, cnt: 6, spd: 550, rng: 1600, cd: 2.6, pierce: -1 },
-          { dmg: 160, cnt: 8, spd: 600, rng: 1800, cd: 2.4, pierce: -1 },
-          { dmg: 220, cnt: 10, spd: 600, rng: 1800, cd: 2.2, pierce: -1 }
+          { dmg: 5.0, cnt: 1, spd: 500, rng: 1450, cd: 1.2, shotInterval: 0.1, pierce: 1, kb: 5 },
+          { dmg: 5.0, cnt: 2, spd: 500, rng: 1450, cd: 1.2, shotInterval: 0.1, pierce: 1, kb: 5 },
+          { dmg: 8.0, cnt: 3, spd: 500, rng: 1450, cd: 1.1, shotInterval: 0.1, pierce: 1, kb: 5 },
+          { dmg: 8.0, cnt: 4, spd: 500, rng: 1450, cd: 1.1, shotInterval: 0.08, pierce: 1, kb: 5 },
+          { dmg: 10.0, cnt: 4, spd: 500, rng: 1450, cd: 1.0, shotInterval: 0.08, pierce: 2, kb: 5 }
         ]
       },
-
       flamegun: {
         id: 'flamegun', name: '소이탄 발사기', icon: 'flamegun.png', icon_key: 'flamegun', color: '#ff6600', maxLv: 5, desc: '무작위 적에게 부채꼴로 화염을 발사합니다.', lv: [
-          { dmg: 25, cnt: 3, spd: 400, rng: 320, cd: 3.0, spread: 0.4 },
-          { dmg: 32, cnt: 4, spd: 420, rng: 340, cd: 2.6, spread: 0.45 },
-          { dmg: 42, cnt: 5, spd: 440, rng: 360, cd: 2.2, spread: 0.45 },
-          { dmg: 56, cnt: 6, spd: 460, rng: 380, cd: 1.8, spread: 0.5 },
-          { dmg: 75, cnt: 7, spd: 480, rng: 400, cd: 1.6, spread: 0.5 }
+          { dmg: 20, cnt: 3, spd: 300, rng: 350, cd: 3.0, shotInterval: 0.02, spread: 0.4, kb: 10, pierce: 0 },
+          { dmg: 30, cnt: 3, spd: 300, rng: 350, cd: 3.0, shotInterval: 0.02, spread: 0.4, kb: 10, pierce: 0 },
+          { dmg: 40, cnt: 3, spd: 360, rng: 350, cd: 3.0, shotInterval: 0.02, spread: 0.4, kb: 10, pierce: 0 },
+          { dmg: 50, cnt: 3, spd: 360, rng: 350, cd: 3.0, shotInterval: 0.02, spread: 0.4, kb: 10, pierce: 0 },
+          { dmg: 60, cnt: 3, spd: 432, rng: 350, cd: 3.0, shotInterval: 0.02, spread: 0.4, kb: 10, pierce: 0 }
         ]
       },
       longsword: {
         id: 'longsword', name: '장검', icon: 'longsword.png', icon_key: 'longsword', color: '#ddddff', isAura: true, maxLv: 5, desc: '자신 주변의 적을 지속적으로 베어 넘깁니다.', lv: [
-          { dmg: 30, cnt: 1, rng: 60, rot: 0, cd: 1.6 },
-          { dmg: 40, cnt: 1, rng: 75, rot: 0, cd: 1.5 },
-          { dmg: 55, cnt: 1, rng: 90, rot: 0, cd: 1.4 },
-          { dmg: 75, cnt: 1, rng: 105, rot: 0, cd: 1.3 },
-          { dmg: 105, cnt: 1, rng: 125, rot: 0, cd: 1.2 }
+          { dmg: 5, cnt: 1, rng: 60, rot: 0, cd: 1.3, kb: 0 },
+          { dmg: 7, cnt: 1, rng: 84, rot: 0, cd: 1.3, kb: 0 },
+          { dmg: 8, cnt: 1, rng: 84, rot: 0, cd: 1.2, kb: 0 },
+          { dmg: 9, cnt: 1, rng: 100.8, rot: 0, cd: 1.2, kb: 0 },
+          { dmg: 11, cnt: 1, rng: 100.8, rot: 0, cd: 1.1, kb: 0 }
         ]
       },
       mortar: {
         id: 'mortar', name: '박격포', icon: 'mortar.png', icon_key: 'mortar', color: '#666666', maxLv: 5, desc: '하늘에서 포탄을 떨어뜨려 지속 피해 지역을 만듭니다.', lv: [
-          { dmg: 120, spd: 0, rng: 400, cd: 8.0, sz: 80, dur: 3 },
-          { dmg: 160, spd: 0, rng: 450, cd: 7.0, sz: 95, dur: 3.5 },
-          { dmg: 220, spd: 0, rng: 500, cd: 6.0, sz: 110, dur: 4 },
-          { dmg: 310, spd: 0, rng: 550, cd: 5.0, sz: 130, dur: 4.5 },
-          { dmg: 450, spd: 0, rng: 600, cd: 4.2, sz: 155, dur: 5 }
+          { dmg: 10, spd: 0, rng: 400, cd: 4.5, shotInterval: 0.3, cnt: 1, sz: 80, dur: 2.0, hitDelay: 0.5, kb: 0 },
+          { dmg: 10, spd: 0, rng: 400, cd: 4.5, shotInterval: 0.3, cnt: 2, sz: 96, dur: 2.0, hitDelay: 0.5, kb: 0 },
+          { dmg: 20, spd: 0, rng: 400, cd: 4.5, shotInterval: 0.3, cnt: 2, sz: 96, dur: 2.5, hitDelay: 0.5, kb: 0 },
+          { dmg: 20, spd: 0, rng: 400, cd: 4.5, shotInterval: 0.3, cnt: 3, sz: 115.2, dur: 2.5, hitDelay: 0.5, kb: 0 },
+          { dmg: 30, spd: 0, rng: 400, cd: 4.5, shotInterval: 0.3, cnt: 3, sz: 115.2, dur: 2.75, hitDelay: 0.5, kb: 0 }
         ]
       },
       assaultrifle: {
         id: 'assaultrifle', name: '돌격소총', icon: 'assaultrifle.png', icon_key: 'assaultrifle', color: '#44ffff', maxLv: 5, desc: '무한 관통하고 벽에 튕기는 탄환을 발사합니다.', lv: [
-          { dmg: 60, cnt: 1, spd: 500, rng: 4200, cd: 7.2, bounce: 10, pierce: -1 },
-          { dmg: 80, cnt: 1, spd: 530, rng: 4300, cd: 6.4, bounce: 12, pierce: -1 },
-          { dmg: 110, cnt: 2, spd: 560, rng: 4400, cd: 5.6, bounce: 14, pierce: -1 },
-          { dmg: 155, cnt: 2, spd: 600, rng: 4500, cd: 4.8, bounce: 16, pierce: -1 },
-          { dmg: 220, cnt: 3, spd: 640, rng: 4700, cd: 4.0, bounce: 18, pierce: -1 }
+          { dmg: 10, cnt: 1, spd: 500, rng: 9999, cd: 3.0, shotInterval: 0.2, bounce: 30, pierce: -1, dur: 2.25, hitDelay: 0.5, kb: 10 },
+          { dmg: 15, cnt: 1, spd: 600, rng: 9999, cd: 3.0, shotInterval: 0.2, bounce: 30, pierce: -1, dur: 2.25, hitDelay: 0.5, kb: 10 },
+          { dmg: 20, cnt: 1, spd: 600, rng: 9999, cd: 3.0, shotInterval: 0.2, bounce: 30, pierce: -1, dur: 2.75, hitDelay: 0.5, kb: 10 },
+          { dmg: 20, cnt: 2, spd: 600, rng: 9999, cd: 3.0, shotInterval: 0.2, bounce: 30, pierce: -1, dur: 2.75, hitDelay: 0.5, kb: 10 },
+          { dmg: 25, cnt: 2, spd: 720, rng: 9999, cd: 3.0, shotInterval: 0.2, bounce: 30, pierce: -1, dur: 2.75, hitDelay: 0.5, kb: 10 }
         ]
       },
       lightning: {
         id: 'lightning', name: '번개반지', icon: 'lightning.png', icon_key: 'lightning', color: '#00ffff', maxLv: 5, desc: '무작위 적에게 번개를 떨어트려 범위 공격을 합니다.', lv: [
-          { dmg: 40, cd: 4.0, sz: 80 },
-          { dmg: 55, cd: 3.8, sz: 85 },
-          { dmg: 75, cd: 3.5, sz: 95 },
-          { dmg: 105, cd: 3.2, sz: 105 },
-          { dmg: 150, cd: 3.0, sz: 115 }
+          { dmg: 15, cd: 7.0, shotInterval: 0.05, cnt: 1, sz: 20, kb: 10 },
+          { dmg: 15, cd: 6.5, shotInterval: 0.05, cnt: 2, sz: 28, kb: 10 },
+          { dmg: 25, cd: 6.5, shotInterval: 0.05, cnt: 2, sz: 36, kb: 10 },
+          { dmg: 25, cd: 6.0, shotInterval: 0.05, cnt: 3, sz: 45, kb: 10 },
+          { dmg: 45, cd: 6.0, shotInterval: 0.05, cnt: 3, sz: 60, kb: 10 }
         ]
       },
       // ─── 조합 무기 ───────────────────────────────────────
@@ -456,11 +464,11 @@
         desc: '투창의 진화형. 상상을 초월하는 속도로 투창을 난사합니다.',
         recipe: { weapon: 'spear', passive: 'bracer' },
         lv: [
-          { dmg: 250, cnt: 8, spd: 700, rng: 2000, cd: 0.35, pierce: -1 },
-          { dmg: 300, cnt: 10, spd: 750, rng: 2200, cd: 0.3, pierce: -1 },
-          { dmg: 360, cnt: 12, spd: 800, rng: 2400, cd: 0.25, pierce: -1 },
-          { dmg: 430, cnt: 14, spd: 850, rng: 2600, cd: 0.2, pierce: -1 },
-          { dmg: 550, cnt: 18, spd: 900, rng: 3000, cd: 0.15, pierce: -1 }
+          { dmg: 180, cnt: 8, spd: 700, rng: 2000, cd: 0.18, pierce: -1 },
+          { dmg: 220, cnt: 10, spd: 750, rng: 2200, cd: 0.16, pierce: -1 },
+          { dmg: 300, cnt: 12, spd: 800, rng: 2400, cd: 0.14, pierce: -1 },
+          { dmg: 380, cnt: 14, spd: 850, rng: 2600, cd: 0.12, pierce: -1 },
+          { dmg: 450, cnt: 18, spd: 900, rng: 3000, cd: 0.1, pierce: -1 }
         ]
       },
       danzo: {
@@ -480,11 +488,11 @@
         desc: '번개반지의 진화형. 번개가 2번 연속 내리치며, 2차 번개는 비스듬히 내리치는 장판 폭발 후 강력한 피해를 줍니다.',
         recipe: { weapon: 'lightning', passive: 'duplicator' },
         lv: [
-          { dmg: 140, cd: 3.5, sz: 120, cnt: 1 },
-          { dmg: 170, cd: 3.2, sz: 130, cnt: 1 },
-          { dmg: 210, cd: 2.9, sz: 140, cnt: 1 },
-          { dmg: 260, cd: 2.6, sz: 150, cnt: 1 },
-          { dmg: 320, cd: 2.2, sz: 170, cnt: 1 }
+          { dmg: 140, cd: 3.5, sz: 90, cnt: 1 },
+          { dmg: 170, cd: 3.2, sz: 100, cnt: 1 },
+          { dmg: 210, cd: 2.9, sz: 110, cnt: 1 },
+          { dmg: 260, cd: 2.6, sz: 120, cnt: 1 },
+          { dmg: 320, cd: 2.2, sz: 140, cnt: 1 }
         ]
       },
       hellfire: {
@@ -492,11 +500,11 @@
         desc: '소이탄발사기의 진화형. 거대하고 강력한 불꽃 해골이 적을 모두 관통하며 강력한 연사를 가합니다.',
         recipe: { weapon: 'flamegun', passive: 'spinach' },
         lv: [
-          { dmg: 140, cnt: 6, spd: 480, rng: 650, cd: 2.0, spread: 0.5, pierce: -1, sz: 50 },
-          { dmg: 180, cnt: 8, spd: 500, rng: 700, cd: 1.8, spread: 0.55, pierce: -1, sz: 55 },
-          { dmg: 230, cnt: 10, spd: 520, rng: 750, cd: 1.6, spread: 0.6, pierce: -1, sz: 60 },
-          { dmg: 300, cnt: 12, spd: 540, rng: 800, cd: 1.4, spread: 0.65, pierce: -1, sz: 65 },
-          { dmg: 400, cnt: 15, spd: 580, rng: 900, cd: 1.2, spread: 0.7, pierce: -1, sz: 75 }
+          { dmg: 140, cnt: 3, spd: 480, rng: 650, cd: 2.5, spread: 0.3, pierce: -1, sz: 50 },
+          { dmg: 180, cnt: 4, spd: 500, rng: 700, cd: 2.3, spread: 0.35, pierce: -1, sz: 55 },
+          { dmg: 230, cnt: 5, spd: 520, rng: 750, cd: 2.1, spread: 0.4, pierce: -1, sz: 60 },
+          { dmg: 300, cnt: 6, spd: 540, rng: 800, cd: 1.9, spread: 0.45, pierce: -1, sz: 65 },
+          { dmg: 400, cnt: 7, spd: 580, rng: 900, cd: 1.7, spread: 0.5, pierce: -1, sz: 75 }
         ]
       },
       pazizik: {
@@ -541,36 +549,101 @@
       candle: { name: '촛대', hp: 10, spd: 0, dmg: 0, xp: 0, sz: 20, type: 'candle', atkRng: 0, atkCd: 9999, isCandle: true },
       daramg: { name: '다람쥐', hp: 35, spd: 110, dmg: 5, xp: 3, sz: 12, type: 'daramg', atkRng: 25, atkCd: 0.8 },
       yorkshire: { name: '요크셔', hp: 35, spd: 100, dmg: 8, xp: 4, sz: 14, type: 'yorkshire', atkRng: 25, atkCd: 1.0 },
-      pigskin: { name: '피그스킨', hp: 35, spd: 85, dmg: 12, xp: 6, sz: 16, type: 'pigskin', atkRng: 30, atkCd: 1.2 },
-      tribe: { name: '부족민', hp: 35, spd: 80, dmg: 14, xp: 7, sz: 16, type: 'tribe', atkRng: 32, atkCd: 1.2 },
+      pigskin: { name: '피그스킨', hp: 10, spd: 100, dmg: 10, xp: 6, sz: 16, type: 'pigskin', atkRng: 30, atkCd: 1.2 },
+      tribe: { name: '부족민', hp: 150, spd: 100, dmg: 10, xp: 7, sz: 16, type: 'tribe', atkRng: 32, atkCd: 1.2 },
       yttakin: { name: '이타킨', hp: 35, spd: 70, dmg: 18, xp: 12, sz: 20, type: 'yttakin', atkRng: 36, atkCd: 1.5 },
       warg: { name: '와르그', hp: 35, spd: 120, dmg: 22, xp: 15, sz: 20, type: 'warg', atkRng: 35, atkCd: 1.0 },
       boomalope: { name: '폭탄사슴', hp: 35, spd: 60, dmg: 20, xp: 10, sz: 22, type: 'boomalope', atkRng: 35, atkCd: 1.5 },
       lancer: { name: '랜서', hp: 35, spd: 100, dmg: 30, xp: 25, sz: 24, type: 'lancer', atkRng: 40, atkCd: 1.5 },
-      centipede: { name: '센티피드', hp: 50000, spd: 50, dmg: 70, xp: 500, sz: 55, type: 'centipede', atkRng: 48, atkCd: 2.5, boss: true },
-      trumbo: { name: '트럼보', hp: 6000, spd: 85, dmg: 60, xp: 150, sz: 36, type: 'trumbo', atkRng: 50, atkCd: 2.0, boss: true },
-      megaspider: { name: '메가스파이더', hp: 10000, spd: 70, dmg: 40, xp: 150, sz: 45, type: 'megaspider', atkRng: 40, atkCd: 1.5, boss: true },
-      alphatrumbo: { name: '알파트럼보', hp: 30000, spd: 100, dmg: 60, xp: 400, sz: 55, type: 'alphatrumbo', atkRng: 50, atkCd: 1.8, boss: true },
-      ricemonkey: { name: '쌀숭이', hp: 10000, spd: 130, dmg: 45, xp: 300, sz: 36, type: 'ricemonkey', atkRng: 40, atkCd: 1.2, boss: true },
+      centipede: { name: '센티피드', hp: 70000, spd: 80, dmg: 20, xp: 500, sz: 55, type: 'centipede', atkRng: 48, atkCd: 2.5, boss: true },
+      trumbo: { name: '트럼보', hp: 20000, spd: 140, dmg: 10, xp: 150, sz: 36, type: 'trumbo', atkRng: 50, atkCd: 2.0, boss: true },
+      megaspider: { name: '메가스파이더', hp: 15000, spd: 130, dmg: 20, xp: 150, sz: 45, type: 'megaspider', atkRng: 40, atkCd: 1.5, boss: true },
+      alphatrumbo: { name: '알파트럼보', hp: 45000, spd: 130, dmg: 20, xp: 400, sz: 55, type: 'alphatrumbo', atkRng: 50, atkCd: 1.8, boss: true },
+      ricemonkey: { name: '쌀숭이', hp: 50, spd: 140, dmg: 10, xp: 300, sz: 36, type: 'ricemonkey', atkRng: 40, atkCd: 1.2, boss: true },
       hivequeen: { name: '하이브퀸', hp: 100000, spd: 40, dmg: 100, xp: 2000, sz: 70, type: 'hivequeen', atkRng: 60, atkCd: 2.0, boss: true },
-      warqueen: { name: '워퀸', hp: 999999, spd: 360, dmg: 10, xp: 0, sz: 80, type: 'warqueen', atkRng: 40, atkCd: 0.1, boss: true }
+      warqueen: { name: '워퀸', hp: 999999, spd: 360, dmg: 10, xp: 0, sz: 80, type: 'warqueen', atkRng: 40, atkCd: 0.1, boss: true },
+      shambler: { name: '휘청이', hp: 5, spd: 140, dmg: 5, xp: 5, sz: 18, type: 'shambler', atkRng: 25, atkCd: 1.5 },
+      diabolus: { name: '디아볼루스', hp: 200000, spd: 160, dmg: 30, xp: 1000, sz: 80, type: 'diabolus', atkRng: 60, atkCd: 2.0, boss: true }
     };
 
     // ─── Player ───────────────────────────────────────────
     function mkPlayer() {
       const char = charIdx === 0 ? 'gutter' : (charIdx === 1 ? 'tynan' : 'insect');
       const p = {
-        x: 0, y: 0, hp: char === 'gutter' ? 120 : (char === 'insect' ? 90 : 100), maxHp: char === 'gutter' ? 120 : (char === 'insect' ? 90 : 100),
-        lv: 1, xp: 0, xpNext: 10, spd: char === 'tynan' ? 150 : 250,
+        x: 0, y: 0, hp: 100, maxHp: 100,
+        lv: 1, xp: 0, xpNext: 10, spd: 250,
         weapons: [], passives: {}, inv: 0, alive: true, frame: 0, facing: 'right', char,
-        dmgMult: 1, regen: 0, magnet: 100, dmgRed: 0, projSpd: char === 'tynan' ? 1.4 : 1, duration: char === 'tynan' ? 1.4 : 1, lastDirAngle: 0,
+        dmgMult: 1, regen: 0, magnet: 100, dmgRed: 0, projSpd: 1, duration: 1, lastDirAngle: 0,
         cdMult: 1, areaMult: 1, projAdd: 0, counterDmg: 0, armor: 0, moveMult: 1
       };
+      
+      // Default starting weapons
       let w = 'knife';
       if (char === 'gutter') w = 'pistol';
       if (char === 'insect') w = 'spear';
       p.weapons.push({ id: w, lv: 1, timer: 0, angle: 0, orbs: [] });
-      return p;
+      
+      player = p; // Set global temporarily to recalc
+      recalcStats();
+      player.hp = player.maxHp; // Reset HP to calculated max
+      return player;
+    }
+
+    function recalcStats() {
+      if (!player) return;
+      const char = player.char;
+      
+      // 1. Reset to Character Base Stats
+      player.maxHp = 100;
+      player.spd = 250;
+      player.dmgMult = 1.0;
+      player.armor = 0;
+      player.counterDmg = 0;
+      player.cdMult = 1.0;
+      player.areaMult = 1.0;
+      player.projSpd = 1.0;
+      player.duration = 1.0;
+      player.projAdd = 0;
+      player.moveMult = 1.0;
+      player.magnet = 100;
+      player.regen = 0;
+
+      // Character Specific Optimizations (Optimized for 10-min game)
+      if (char === 'gutter') {
+        player.maxHp = 120;
+        player.armor = 2; // Buffed from +1 to +2 for impact
+        player.regen = 1.0;
+        // +10% Damage every 4 levels (max +50% at lv20)
+        const lvBonus = Math.min(0.5, Math.floor(player.lv / 4) * 0.1); 
+        player.dmgMult += lvBonus;
+      } else if (char === 'tynan') {
+        player.maxHp = 100;
+        player.projSpd = 1.5; // +50%
+        player.duration = 1.5; // +50%
+        player.moveMult = 1.0; 
+        player.spd = 200;
+        player.magnet = 120; 
+      } else if (char === 'insect') {
+        player.maxHp = 80; // -20% HP
+        player.projAdd = 1; // +1 Proj Count
+        player.moveMult = 1.0; 
+        player.spd = 250;
+      }
+
+      // 2. Apply Passive Bonuses
+      for (const pid in player.passives) {
+        const lv = player.passives[pid];
+        if (pid === 'spinach') player.dmgMult += lv * 0.1;
+        if (pid === 'armor') { player.armor += lv; player.counterDmg += lv * 0.1; }
+        if (pid === 'tome') player.cdMult *= Math.pow(0.92, lv);
+        if (pid === 'candelabrador') player.areaMult += lv * 0.1;
+        if (pid === 'bracer') player.projSpd += lv * 0.1;
+        if (pid === 'spellbinder') player.duration += lv * 0.1;
+        if (pid === 'duplicator') player.projAdd += lv;
+        if (pid === 'wings') player.moveMult += lv * 0.1;
+        if (pid === 'attractorb') player.magnet += lv * 35;
+        if (pid === 'redheart') player.regen += lv * 0.2;
+      }
     }
 
     // ─── Unlocks ─────────────────────────────────────────
@@ -600,6 +673,7 @@
           if (u.id === '4_weapons' && player.weapons.length >= 4) met = true;
           if (u.id === 'kills_1000' && gameStats.kills >= 1000) met = true;
           if (u.id === 'kill_elite' && gameStats.elite_kills >= 1) met = true;
+          if (u.id === 'kill_diabolus' && gameStats.diabolus_kills >= 1) met = true;
           if (u.id === 'clear_game' && gameStats.clear_game >= 1) met = true;
 
           if (met) {
@@ -607,7 +681,7 @@
             changed = true;
             if (u.reward !== 'hyper_mode') addNotif('잠금 해제됨: ' + u.rewardName, '#ffff00');
             else addNotif('축하합니다! 하이퍼 모드가 해제되었습니다!', '#ffaa00');
-            sfx.play(1000, 'square', 0.1, 0.5);
+            sfxUnlock.currentTime = 0; sfxUnlock.play().catch(e => console.log(e));
           }
         }
       }
@@ -654,7 +728,7 @@
       gstate = 'playing';
       addNotif('탈출 포드가 착륙했습니다. 10분간 생존하세요!', '#00ff88');
       currentTrackName = null; // reset for new game
-      playBGM('peace');
+      playBGM('anomaly');
     }
 
     // ─── Input ────────────────────────────────────────────
@@ -678,9 +752,19 @@
         return;
       }
       if (gstate === 'menu') {
-        if (e.code === 'ArrowUp') { menuIdx = (menuIdx + menuItems.length - 1) % menuItems.length; sfx.play(600, 'sine', 0.05, 0.05); }
-        if (e.code === 'ArrowDown') { menuIdx = (menuIdx + 1) % menuItems.length; sfx.play(600, 'sine', 0.05, 0.05); }
-        if (e.code === 'Enter' || e.code === 'Space') {
+        if (e.code === 'ArrowUp') { 
+            if (menuIdx !== 0) { menuIdx = 0; sfx.play(600, 'sine', 0.05, 0.05); }
+        }
+        else if (e.code === 'ArrowDown') { 
+            if (menuIdx === 0) { menuIdx = 1; sfx.play(600, 'sine', 0.05, 0.05); }
+        }
+        else if (e.code === 'ArrowLeft') {
+            if (menuIdx === 1 || menuIdx === 3) { menuIdx = menuIdx === 3 ? 1 : 2; sfx.play(600, 'sine', 0.05, 0.05); }
+        }
+        else if (e.code === 'ArrowRight') {
+            if (menuIdx === 1 || menuIdx === 2) { menuIdx = menuIdx === 2 ? 1 : 3; sfx.play(600, 'sine', 0.05, 0.05); }
+        }
+        else if (e.code === 'Enter' || e.code === 'Space') {
           if (menuIdx === 0) { gstate = 'charsel'; charIdx = 0; charConfirmed = false; }
           else if (menuIdx === 1) gstate = 'upgrade';
           else if (menuIdx === 2) gstate = 'collection';
@@ -760,15 +844,32 @@
           }
         }
       }
-      if ((gstate === 'dead' || gstate === 'win') && (e.code === 'Enter' || e.code === 'Space')) {
-        goToMenu();
+      if ((gstate === 'dead' || gstate === 'win' || gstate === 'ending') && (e.code === 'Enter' || e.code === 'Space')) {
+        if (gstate === 'ending') gstate = 'win';
+        else goToMenu();
       }
     });
     document.addEventListener('keyup', e => { keys[e.code] = false; });
     canvas.addEventListener('mousemove', e => {
       const r = canvas.getBoundingClientRect();
-      mouseX = (e.clientX - r.left) * (W / r.width);
-      mouseY = (e.clientY - r.top) * (H / r.height);
+      const mx = (e.clientX - r.left) * (W / r.width);
+      const my = (e.clientY - r.top) * (H / r.height);
+      mouseX = mx; mouseY = my;
+      
+      if (gstate === 'menu') {
+        const bw = 240, bh = 48, pivotX = W / 2, pivotY = H - 140, gapX = 30, gapY = 30;
+        for (let i = 0; i < 4; i++) {
+           let bx, by;
+           if (i === 0) { bx = pivotX - bw / 2; by = pivotY - bh - gapY; }
+           else if (i === 1) { bx = pivotX - bw / 2; by = pivotY; }
+           else if (i === 2) { bx = pivotX - bw / 2 - bw - gapX; by = pivotY; }
+           else if (i === 3) { bx = pivotX + bw / 2 + gapX; by = pivotY; }
+           if (mx >= bx && mx <= bx + bw && my >= by && my <= by + bh) {
+              if (menuIdx !== i) sfx.play(600, 'sine', 0.05, 0.05);
+              menuIdx = i;
+           }
+        }
+      }
       
       if (unlockDragObj.active && gstate === 'unlock') {
         const deltaFrames = (mouseY - unlockDragObj.startY) * 8; // Sens multiplier
@@ -824,11 +925,24 @@
         if (my < 80) {
           if (mx > W / 2 - 220 && mx < W / 2 - 130) { if (confirm('게임을 종료하시겠습니까?')) window.close(); return; }
           if (mx > W / 2 + 130 && mx < W / 2 + 220) { gstate = 'paused'; return; }
+        } else {
+           const bw = 240, bh = 48, pivotX = W / 2, pivotY = H - 140, gapX = 30, gapY = 30;
+           let clicked = -1;
+           for (let i = 0; i < 4; i++) {
+              let bx, by;
+              if (i === 0) { bx = pivotX - bw / 2; by = pivotY - bh - gapY; }
+              else if (i === 1) { bx = pivotX - bw / 2; by = pivotY; }
+              else if (i === 2) { bx = pivotX - bw / 2 - bw - gapX; by = pivotY; }
+              else if (i === 3) { bx = pivotX + bw / 2 + gapX; by = pivotY; }
+              if (mx >= bx && mx <= bx + bw && my >= by && my <= by + bh) clicked = i;
+           }
+           if (clicked !== -1) {
+             if (clicked === 0) { gstate = 'charsel'; charIdx = 0; charConfirmed = false; }
+             else if (clicked === 1) gstate = 'upgrade';
+             else if (clicked === 2) gstate = 'collection';
+             else if (clicked === 3) gstate = 'unlock';
+           }
         }
-        if (menuIdx === 0) { gstate = 'charsel'; charIdx = 0; charConfirmed = false; }
-        else if (menuIdx === 1) gstate = 'upgrade';
-        else if (menuIdx === 2) gstate = 'collection';
-        else if (menuIdx === 3) gstate = 'unlock';
       } else if (gstate === 'charsel') {
         if (mx < W / 2 - 150) charIdx = 0;
         else if (mx > W / 2 + 150) charIdx = 2;
@@ -840,6 +954,12 @@
         } else {
           addNotif('아직 잠겨있는 캐릭터입니다!', '#ff4444');
           sfx.play(150, 'square', 0.1, 0.1);
+        }
+      } else if (gstate === 'ending') {
+        const bw = 240, bh = 80;
+        const bx = W - bw - 40, by = H - bh - 40;
+        if (mx >= bx && mx <= bx + bw && my >= by && my <= by + bh) {
+          gstate = 'win';
         }
       } else if (gstate === 'dead' || gstate === 'win') {
         // Done button hit check
@@ -925,12 +1045,10 @@
     // ─── Spawning ─────────────────────────────────────────
     function getSpawnTable(t) {
       const tbl = [];
-      if (t < 120) tbl.push(['daramg', 4], ['yorkshire', 3]);
-      if (t >= 60 && t < 300) tbl.push(['pigskin', 3], ['tribe', 2.5]);
-      if (t >= 180 && t < 600) tbl.push(['yttakin', 2], ['warg', 1.5]);
-      if (t >= 240 && t < 600) tbl.push(['boomalope', 1.2]);
-      if (t >= 300 && t < 600) tbl.push(['lancer', 1]);
-
+      if (t < 120) tbl.push(['shambler', 5]);
+      if (t >= 60 && t < 300) tbl.push(['pigskin', 3]);
+      if (t >= 150) tbl.push(['tribe', 2]);
+      if (tbl.length === 0) tbl.push(['tribe', 1]);
       return tbl;
     }
     function spawnEnemy(type) {
@@ -947,21 +1065,61 @@
         atkT: 0, frame: 0, flash: 0, dead: false, xpVal: def.xp, id: Math.random()
       });
     }
+    function spawnRing(type, count) {
+      const r = 800;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const def = EDEFS[type];
+        const finalHp = def.hpType === 'perLevel' ? def.hp * player.lv : def.hp * (1 + gtime / 600 * 0.5);
+        enemies.push({
+          ...def, x: player.x + Math.cos(a) * r, y: player.y + Math.sin(a) * r,
+          hp: finalHp, maxHp: finalHp,
+          atkT: 0, frame: 0, flash: 0, dead: false, xpVal: def.xp, id: Math.random()
+        });
+      }
+    }
+    function spawnCharge(type, count) {
+      const angle = Math.random() * Math.PI * 2;
+      const startDist = 900;
+      const targetX = player.x;
+      const targetY = player.y;
+      
+      // Calculate start position (opposite of flow direction)
+      const startX = targetX - Math.cos(angle) * startDist;
+      const startY = targetY - Math.sin(angle) * startDist;
+      
+      const def = EDEFS[type];
+      const speed = (def.spd || 140) * 2.5; // Chargers are faster
+      const vx = Math.cos(angle) * speed;
+      const vy = Math.sin(angle) * speed;
+
+      for (let i = 0; i < count; i++) {
+        const progress = i / count;
+        const longitudinalOffset = (progress - 0.5) * 600; // Total length of the "potato"
+        const maxWidth = 120;
+        const lateralOffset = Math.sin(progress * Math.PI) * maxWidth * (0.8 + Math.random() * 0.4);
+        const lateralDir = (i % 2 === 0 ? 1 : -1) * lateralOffset;
+
+        const perpA = angle + Math.PI / 2;
+        const sx = startX + Math.cos(angle) * longitudinalOffset + Math.cos(perpA) * lateralDir;
+        const sy = startY + Math.sin(angle) * longitudinalOffset + Math.sin(perpA) * lateralDir;
+        
+        enemies.push({
+          ...def, x: sx, y: sy,
+          hp: def.hp, maxHp: def.hp,
+          atkT: 0, frame: 0, flash: 0, dead: false, xpVal: def.xp, id: Math.random(),
+          isCharger: true, vx, vy
+        });
+      }
+    }
     function updateSpawn() {
       spawnT += dt;
-      if (gtime >= 600 && gstate === 'playing') {
-        let hasWarqueen = enemies.some(e => e.type === 'warqueen');
-        if (!hasWarqueen) {
-          addNotif('⚠️ 미식별 거대 함선 징후... 워퀸이 강습합니다!', '#ff00ff');
-          spawnEnemy('warqueen');
-        }
-      }
 
       const tbl = getSpawnTable(gtime);
       if (!tbl.length) return;
 
-      let rate = Math.max(0.15, 1.5 - gtime / 120);
-      let baseCnt = Math.floor(3 + gtime / 25);
+      let rate = 1.0;
+      let baseCnt = 1 + Math.floor(gtime / 45); 
       
       if (rimworldDlcAcquired) {
           rate = 0.05;
@@ -971,7 +1129,8 @@
       }
 
       if (spawnT >= rate) {
-        spawnT = 0;
+        spawnT -= rate;
+        
         let type;
         if (rimworldDlcAcquired) {
           const allTypes = Object.keys(EDEFS).filter(k => k !== 'warqueen' && k !== 'candle');
@@ -982,8 +1141,8 @@
           for (const [t, w] of tbl) { rv -= w; if (rv <= 0) { type = t; break; } }
         }
         
-        const cnt = Math.min(rimworldDlcAcquired ? 300 : 30, baseCnt);
-        for (let i = 0; i < cnt; i++)spawnEnemy(type);
+        const cnt = Math.min(rimworldDlcAcquired ? 300 : 50, baseCnt);
+        for (let i = 0; i < cnt; i++) spawnEnemy(type);
       }
 
       if (gtime >= riceSpawnT && gstate === 'playing') {
@@ -996,14 +1155,51 @@
         spawnEnemy('candle');
         candleSpawnT = gtime + rand(10, 20); // 10~20초마다 촛대 재생성
       }
-      const prevM = Math.floor((gtime - dt) / 60), curM = Math.floor(gtime / 60);
-      if (curM > prevM && curM > 0) {
-        if (curM === 1) addNotif('우주 해적들 무리가 근처에 도착했습니다.', '#ffaa44');
-        if (curM === 3) { addNotif('적의 공세가 거세집니다!', '#ff4444'); sfx.shoot(); }
-        if (curM % 2 === 0 && curM < 10) {
-          addNotif('⚠️ 경고: 포위망이 형성되고 엘리트 개체가 출현합니다!', '#ff0000');
-          sfx.shoot();
-        }
+
+      const prevS = Math.floor(gtime - dt), curS = Math.floor(gtime);
+      if (curS > prevS && gstate === 'playing') {
+         if (curS === 150) { 
+            spawnEnemy('megaspider');
+            spawnRing('daramg', 30);
+            addNotif('⚠️ 메가스파이더와 다람쥐 포위망 출현!', '#ff0000');
+            sfx.shoot();
+         }
+         if (curS === 210) { 
+            spawnEnemy('trumbo');
+            addNotif('⚠️ 트럼보 출현!', '#ff0000');
+            sfx.shoot();
+         }
+         if (curS === 300) { 
+            spawnEnemy('alphatrumbo');
+            spawnRing('daramg', 40);
+            addNotif('⚠️ 알파트럼보와 다람쥐 포위망 출현!', '#ff0000');
+            sfx.shoot();
+         }
+         if (curS === 390) { 
+            spawnEnemy('centipede');
+            addNotif('⚠️ 센티피드 출현!', '#ff0000');
+            sfx.shoot();
+         }
+         if (curS === 510) { 
+            spawnEnemy('diabolus');
+            spawnRing('daramg', 50);
+            addNotif('⚠️ 디아볼루스와 압도적인 다람쥐 포위망 출현!', '#ff00ff');
+            sfx.shoot();
+         }
+         if (curS === 600) { 
+            let hasWarqueen = enemies.some(e => e.type === 'warqueen');
+            if (!hasWarqueen) {
+               addNotif('⚠️ 미식별 거대 함선 징후... 워퀸이 강습합니다!', '#ff00ff');
+               spawnEnemy('warqueen');
+            }
+         }
+         
+         // Shambler Charge Event - Every 60 seconds
+         if (curS > 0 && curS % 60 === 0 && curS >= 60) {
+            spawnCharge('shambler', 50);
+            addNotif('⚠️ 휘청이 무리가 돌진합니다!', '#00ffaa');
+            sfx.shoot();
+         }
       }
     }
 
@@ -1083,7 +1279,7 @@
       if (def.id === 'mortar' || def.id === 'pazizik') {
         const tx = tgt ? tgt.x : player.x + rand(-300, 300);
         const ty = tgt ? tgt.y : player.y + rand(-300, 300);
-        projectiles.push({ x: tx, y: ty - 800, vx: 0, vy: 600, dmg, rng: 800, dist: 0, wid: def.id, expl: true, owner: 'player', dead: false, sz: s.sz, dur: s.dur });
+        projectiles.push({ x: tx, y: ty - 800, vx: 0, vy: 600, dmg, rng: 800, dist: 0, wid: def.id, expl: true, owner: 'player', dead: false, sz: s.sz, dur: 0, durOriginal: s.dur, hitDelay: s.hitDelay });
         sfx.shoot(); return;
       }
       if (def.id === 'lightning' || def.id === 'electrician') {
@@ -1108,6 +1304,7 @@
       }
 
       let ba = tgt ? Math.atan2(tgt.y - player.y, tgt.x - player.x) : (player.facing === 'right' ? 0 : Math.PI);
+      if (def.id === 'spear' || def.id === '1000year') ba = player.lastDirAngle;
       if (def.id === 'hellfire' && w.burstAngle !== undefined) ba = w.burstAngle;
 
       for (let i = 0; i < count; i++) {
@@ -1142,8 +1339,8 @@
           dmg, rng: range, dist: 0, wid: def.id,
           sz: (s.sz || 20) * player.areaMult,
           bounce: s.bounce || 0, expl: s.expl || false, pierce: s.pierce || 0,
-          owner: 'player', pc: 0, born: gtime, dur: (s.dur || 0) * player.duration,
-          kb: s.kb, hits: new Set(), dead: false
+          owner: 'player', pc: 0, born: gtime, dur: s.dur,
+          kb: s.kb, hitDelay: s.hitDelay, hits: new Set(), hitTimes: new Map(), dead: false
         });
       }
       sfx.shoot();
@@ -1162,7 +1359,6 @@
               w.timer = 0;
               currentWeaponId = w.id;
               const finalDmg = (s.dmg + (player.danzoBonus || 0)) * player.dmgMult;
-              // 범위를 줄여 약간 좁게 적용
               for (const e of enemies) {
                  if (!e.dead && Math.abs(e.x - player.x) < W/2 - 100 && Math.abs(e.y - player.y) < H/2 - 100) {
                      e.rimworldFrozen = true;
@@ -1171,6 +1367,28 @@
               }
             }
             continue;
+          }
+
+          if (s.dur !== undefined) {
+             if (w.onCooldown) {
+                w.cdTimer = (w.cdTimer || 0) + dt;
+                if (w.cdTimer >= s.cd * player.cdMult) {
+                   w.onCooldown = false;
+                   w.cdTimer = 0;
+                   w.activeTime = 0;
+                } else {
+                   continue;
+                }
+             } else {
+                w.activeTime = (w.activeTime || 0) + dt;
+                let actualDur = s.dur * player.duration;
+                if (def.id === 'knife') actualDur = s.dur;
+                if (w.activeTime >= actualDur) {
+                   w.onCooldown = true;
+                   w.orbs = [];
+                   continue;
+                }
+             }
           }
 
           w.timer += dt;
@@ -1192,7 +1410,8 @@
             const range = (def.id === 'longsword' || def.id === 'danzo') ? orb.r : 32;
             for (const e of enemies) {
               if (!e.dead && Math.hypot(e.x - orb.x, e.y - orb.y) < e.sz + range) {
-                const nextHit = s.cd * player.cdMult;
+                const baseHitDelay = s.hitDelay !== undefined ? s.hitDelay : s.cd;
+                const nextHit = baseHitDelay * player.cdMult;
                 if (!w.hitDelay.has(e.id) || now - w.hitDelay.get(e.id) > nextHit * 1000) {
                   w.hitDelay.set(e.id, now);
                   currentWeaponId = w.id;
@@ -1210,30 +1429,34 @@
             }
           }
         } else {
-          // Burst logic for Hellfire
-          if (w.id === 'hellfire' && (w.burstLeft || 0) > 0) {
+          if ((w.burstLeft || 0) > 0) {
             w.burstNext = (w.burstNext || 0) - dt;
             if (w.burstNext <= 0) {
               currentWeaponId = w.id;
               fireWeapon(w, def, (s.cnt + player.projAdd) - w.burstLeft);
               w.burstLeft--;
-              w.burstNext = 0.08;
+              w.burstNext = s.shotInterval || 0.1;
             }
           }
 
           w.timer -= dt;
-          if (w.timer <= 0) { 
-            w.timer = s.cd * player.cdMult; 
+          if (w.timer <= 0) {
+            w.timer = s.cd * player.cdMult;
             if (w.timer < 0.1) w.timer = 0.1;
             currentWeaponId = w.id;
             
-            if (w.id === 'hellfire') {
-              w.burstLeft = s.cnt + player.projAdd;
-              w.burstNext = 0;
-              const tgt = randomEnemy(player.x, player.y, s.rng * player.areaMult);
-              if (tgt) w.burstAngle = Math.atan2(tgt.y - player.y, tgt.x - player.x);
-              else w.burstAngle = (player.facing === 'right' ? 0 : Math.PI);
+            if (s.shotInterval !== undefined && s.shotInterval >= 0) {
+              w.burstLeft = s.cnt + player.projAdd - 1; 
+              w.burstNext = s.shotInterval;
+              
+              if (def.id === 'hellfire') {
+                const tgt = randomEnemy(player.x, player.y, s.rng * player.areaMult);
+                if (tgt) w.burstAngle = Math.atan2(tgt.y - player.y, tgt.x - player.x);
+                else w.burstAngle = (player.facing === 'right' ? 0 : Math.PI);
+              }
+              fireWeapon(w, def, 0); 
             } else {
+              if (def.id === 'hellfire') w.burstAngle = undefined;
               fireWeapon(w, def); 
             }
           }
@@ -1258,6 +1481,7 @@
       e.dead = true; kills++;
       gameStats.kills++;
       if (e.boss && e.type !== 'warqueen') gameStats.elite_kills++;
+      if (e.type === 'diabolus') gameStats.diabolus_kills = (gameStats.diabolus_kills || 0) + 1;
       localStorage.setItem('rimworld_gamestats', JSON.stringify(gameStats));
 
       sfx.death();
@@ -1301,10 +1525,9 @@
       cam.shake = Math.min(8, cam.shake + (e.boss ? 9 : 2));
     }
     function hurtPlayer(dmg, ignoreInv = false) {
-      if (player.inv > 0 && !ignoreInv) return;
       const rawD = dmg * (1 - player.dmgRed);
       const d = Math.max(1, rawD - player.armor);
-      player.hp -= d; player.inv = ignoreInv ? 0 : 0.8;
+      player.hp -= d;
 
       // 반격 대미지
       if (player.counterDmg > 0) {
@@ -1337,7 +1560,7 @@
           hurtSounds.insectDeath.currentTime = 0;
           hurtSounds.insectDeath.play().catch(e => console.log(e));
         }
-        gstate = (gtime >= 600) ? 'win' : 'dead';
+        gstate = (gtime >= 600) ? 'ending' : 'dead';
         gold += sessionGold;
         localStorage.setItem('rimworld_gold', gold);
         if (kills > highscore) { highscore = kills; localStorage.setItem('rimworld_hs', highscore); }
@@ -1355,8 +1578,13 @@
     }
     function doLevelUp() {
       player.lv++;
+      if (player.lv > highLevel) {
+        highLevel = player.lv;
+        localStorage.setItem('rimworld_hl', highLevel);
+      }
       const mult = player.lv <= 3 ? 1.05 : 1.20;
       player.xpNext = Math.floor(player.xpNext * mult);
+      recalcStats(); // Level up might affect stats (e.g. Gutter damage)
       sfx.levelup();
       gstate = 'levelup';
       vfx.push({ type: 'levelup_ring', x: player.x, y: player.y, life: 1.0, maxL: 1.0 });
@@ -1462,32 +1690,7 @@
       } else if (opt.type === 'passive') {
         if (!discovered.includes(opt.id)) { discovered.push(opt.id); localStorage.setItem('rimworld_discovered', JSON.stringify(discovered)); }
         player.passives[opt.id] = opt.nlv;
-        // Re-calculate stats from all passives
-        player.dmgMult = 1.0;
-        player.armor = 0;
-        player.counterDmg = 0;
-        player.cdMult = 1.0;
-        player.areaMult = 1.0;
-        player.projSpd = (player.char === 'tynan' ? 1.4 : 1.0);
-        player.duration = (player.char === 'tynan' ? 1.4 : 1.0);
-        player.projAdd = 0;
-        player.moveMult = 1.0;
-        player.magnet = 100;
-        player.regen = (player.char === 'gutter' ? 1.0 : 0);
-        
-        for (const pid in player.passives) {
-          const lv = player.passives[pid];
-          if (pid === 'spinach') player.dmgMult += lv * 0.1;
-          if (pid === 'armor') { player.armor += lv; player.counterDmg += lv * 0.1; }
-          if (pid === 'tome') player.cdMult *= Math.pow(0.92, lv);
-          if (pid === 'candelabrador') player.areaMult += lv * 0.1;
-          if (pid === 'bracer') player.projSpd += lv * 0.1;
-          if (pid === 'spellbinder') player.duration += lv * 0.1;
-          if (pid === 'duplicator') player.projAdd += lv;
-          if (pid === 'wings') player.moveMult += lv * 0.1;
-          if (pid === 'attractorb') player.magnet += lv * 35;
-          if (pid === 'redheart') player.regen += lv * 0.2;
-        }
+        recalcStats();
       } else if (opt.type === 'heal') {
         healPlayer(player.maxHp * 0.3);
       } else if (opt.type === 'gold') {
@@ -1496,13 +1699,22 @@
       if (resume) gstate = 'playing';
     }
     function clickLevelup(mx, my) {
-      const cw = 220, ch = 310, gap = 28;
+      // Adjusted for wider left panel (LP_W = 260)
+      const LP_W = 260; 
+      const panX = LP_W + 20;
+      const panW = W - panX - 10;
+      const listW = panW - 20;
+      const listX = panX + 10;
+      const rowH = 80, rowGap = 8;
       const total = levelupOpts.length;
-      const tw = total * cw + (total - 1) * gap;
-      const sx = W / 2 - tw / 2, sy = H / 2 - ch / 2;
+      const totalListH = total * rowH + (total - 1) * rowGap;
+      const listStartY = Math.max(100, H / 2 - totalListH / 2);
       for (let i = 0; i < total; i++) {
-        const cx = sx + i * (cw + gap);
-        if (mx >= cx && mx <= cx + cw && my >= sy && my <= sy + ch) { applyOpt(levelupOpts[i]); break; }
+        const ry = listStartY + i * (rowH + rowGap);
+        if (mx >= listX && mx <= listX + listW && my >= ry && my <= ry + rowH) {
+          applyOpt(levelupOpts[i]);
+          break;
+        }
       }
     }
 
@@ -1580,7 +1792,7 @@
       const isRyoikiPlaying = currentTrackName === 'ryoiki' && bgmTracks['ryoiki'] && !bgmTracks['ryoiki'].ended;
       
       if (!isRyoikiPlaying && !ryoikiEndedEventsTriggered) {
-        if (gtime < 120) playBGM('peace');
+        if (gtime < 120) playBGM('anomaly');
         else if (gtime < 240) playBGM('raid1');
         else if (gtime < 360) playBGM('raid2');
         else if (gtime < 540) playBGM('raid3'); // 9 mins = 540s
@@ -1653,9 +1865,15 @@
           if ((sc.x < 0 && p.vx < 0) || (sc.x > W && p.vx > 0)) { p.vx = -p.vx; p.bounce--; }
           if ((sc.y < 0 && p.vy < 0) || (sc.y > H && p.vy > 0)) { p.vy = -p.vy; p.bounce--; }
         }
-        if (p.dist >= p.rng) {
-          p.dead = true;
-          if (p.wid === 'mortar' || p.wid === 'pazizik') vfx.push({ type: 'mortar_fire', x: p.x, y: p.y, r: p.sz, life: p.dur, maxL: p.dur, dmg: p.dmg, followPlayer: (p.wid === 'pazizik') });
+        if (p.dur !== undefined && p.dur > 0) {
+           p.dur -= dt;
+           if (p.dur <= 0) p.dead = true;
+        } else if (p.dist >= p.rng) {
+           p.dead = true;
+        }
+
+        if (p.dead) {
+          if (p.wid === 'mortar' || p.wid === 'pazizik') vfx.push({ type: 'mortar_fire', x: p.x, y: p.y, r: p.sz, life: p.durOriginal * player.duration, maxL: p.durOriginal * player.duration, dmg: p.dmg, hitDelay: p.hitDelay || 0.5, followPlayer: (p.wid === 'pazizik') });
           if (p.expl) explode(p.x, p.y, p.sz || 80, p.dmg);
           continue;
         }
@@ -1663,11 +1881,16 @@
           for (const e of enemies) {
             if (e.dead) continue;
             if (Math.hypot(p.x - e.x, p.y - e.y) < e.sz + 20) {
-              if (!p.hits) p.hits = new Set();
-              if (p.pierce === -1) {
-                if (p.hits.has(e.id)) continue;
-                p.hits.add(e.id);
+              if (p.hitDelay !== undefined && p.hitDelay > 0) {
+                 const now = performance.now();
+                 if (p.hitTimes.has(e.id) && now - p.hitTimes.get(e.id) < p.hitDelay * 1000) continue;
+                 p.hitTimes.set(e.id, now);
+              } else {
+                 if (!p.hits) p.hits = new Set();
+                 if (p.pierce === -1 && p.hits.has(e.id)) continue;
+                 p.hits.add(e.id);
               }
+              
               hurtEnemy(e, p.dmg); p.pc++;
               if (p.kb && e.type !== 'warqueen') { const a = Math.atan2(e.y - p.y, e.x - p.x); e.x += Math.cos(a) * p.kb; e.y += Math.sin(a) * p.kb; }
               if (p.pierce !== -1 && p.pc > p.pierce) {
@@ -1691,8 +1914,17 @@
         e.frame += dt; if (e.flash > 0) e.flash -= dt;
         if ((freezeTimer > 0 || e.rimworldFrozen) && !e.isCandle && e.type !== 'warqueen') continue; // FREEZE!
         const ex = player.x - e.x, ey = player.y - e.y, ed = Math.hypot(ex, ey);
-        if (ex < -2) e.facing = 'left'; else if (ex > 2) e.facing = 'right';
-        if (ed > e.atkRng) { e.x += (ex / ed) * e.spd * dt; e.y += (ey / ed) * e.spd * dt; }
+        
+        if (e.isCharger) {
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          e.facing = e.vx < 0 ? 'left' : 'right';
+          // Clean up chargers if they go way off-screen
+          if (ed > 1500) e.dead = true;
+        } else {
+          if (ex < -2) e.facing = 'left'; else if (ex > 2) e.facing = 'right';
+          if (ed > e.atkRng) { e.x += (ex / ed) * e.spd * dt; e.y += (ey / ed) * e.spd * dt; }
+        }
         e.atkT += dt;
         if (e.atkT >= e.atkCd && ed <= e.atkRng + 12) {
           e.atkT = 0;
@@ -1730,6 +1962,8 @@
       for (let i = vfx.length - 1; i >= 0; i--) {
         const v = vfx[i]; v.life -= dt;
         if (v.type === 'mortar_fire') {
+          if (!v.hitTimes) v.hitTimes = new Map();
+          const now = performance.now();
           if (v.followPlayer) {
             const dx = player.x - v.x, dy = player.y - v.y, dist = Math.hypot(dx, dy);
             if (dist > 5) {
@@ -1738,7 +1972,15 @@
             }
             v.r += dt * 35; // Growing size
           }
-          for (const e of enemies) if (!e.dead && Math.hypot(e.x - v.x, e.y - v.y) < v.r) hurtEnemy(e, v.dmg * dt);
+          for (const e of enemies) {
+             if (!e.dead && Math.hypot(e.x - v.x, e.y - v.y) < v.r) {
+                const hd = v.hitDelay || 0.5;
+                if (!v.hitTimes.has(e.id) || now - v.hitTimes.get(e.id) >= hd * 1000) {
+                   v.hitTimes.set(e.id, now);
+                   hurtEnemy(e, v.dmg);
+                }
+             }
+          }
         }
         if (v.life <= 0) {
           if (v.type === 'electric_mark') {
@@ -1789,6 +2031,8 @@
           if (it.type === 'chest') {
             chestState = 'wait_open';
             gstate = 'chestopen';
+            chestGoldCurrent = 0;
+            chestGoldTarget = 0;
             items.splice(i, 1); continue;
           }
           items.splice(i, 1); continue;
@@ -1803,8 +2047,8 @@
 
     function spawnEnemyAt(type, x, y) {
       if (enemies.length > 1000 && type !== 'warqueen') return;
-      const def = EDEFS[type], hpScale = 1 + gtime / 600 * 0.5;
-      let finalHp = def.hp * hpScale;
+      const def = EDEFS[type];
+      let finalHp = def.hpType === 'perLevel' ? def.hp * player.lv : def.hp * (1 + gtime / 600 * 0.5);
       if (rimworldDlcAcquired && type !== 'warqueen') finalHp = 40;
       enemies.push({ ...def, x, y, hp: finalHp, maxHp: finalHp, atkT: 0, frame: 0, flash: 0, dead: false, xpVal: def.xp, id: Math.random() });
     }
@@ -2034,74 +2278,152 @@
 
     // ─── Level Up Screen ──────────────────────────────────
     function drawLevelup() {
-      ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, 0, W, H);
-      ctx.save(); ctx.textAlign = 'center';
-      ctx.shadowBlur = 20; ctx.shadowColor = '#ffd700'; ctx.fillStyle = '#ffd700'; ctx.font = 'bold 32px Courier New';
-      ctx.fillText(`⬆️ LEVEL UP! ─ Lv.${player.lv}`, W / 2, 110);
-      const cw = 220, ch = 310, gap = 28;
-      const total = levelupOpts.length, tw = total * cw + (total - 1) * gap;
-      const startX = W / 2 - tw / 2, startY = H / 2 - ch / 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(0, 0, W, H);
+      ctx.save();
+
+      // ── LEFT PANEL: Equipment + Stats ──
+      const LP_X = 15, LP_Y = 15, LP_W = 260, LP_H = H - 30;
+      ctx.fillStyle = 'rgba(20,25,50,0.97)'; rr(LP_X, LP_Y, LP_W, LP_H, 10); ctx.fill();
+      ctx.strokeStyle = '#3a4a7a'; ctx.lineWidth = 2; rr(LP_X, LP_Y, LP_W, LP_H, 10); ctx.stroke();
+
+      let oy = LP_Y + 15;
+
+      // Equipment icons
+      const allEquip = [
+        ...player.weapons.map(w => ({ def: WDEFS[w.id], lv: w.lv, isWeapon: true })),
+        ...Object.entries(player.passives).map(([pid, lv]) => ({ def: PDEFS[pid], lv, isWeapon: false }))
+      ];
+
+      const iconSz = 42, cols = 5, gapI = 6;
+      const rowsNeeded = Math.ceil(allEquip.length / cols);
+      for (let i = 0; i < allEquip.length; i++) {
+        const { def, lv, isWeapon } = allEquip[i];
+        const col = i % cols, row = Math.floor(i / cols);
+        const ix = LP_X + 12 + col * (iconSz + gapI);
+        const iy = oy + row * (iconSz + gapI);
+        ctx.fillStyle = isWeapon ? '#1a2a1a' : '#1a1a2a';
+        rr(ix, iy, iconSz, iconSz, 4); ctx.fill();
+        ctx.strokeStyle = isWeapon ? '#33aa55' : '#5566cc'; ctx.lineWidth = 1.5;
+        rr(ix, iy, iconSz, iconSz, 4); ctx.stroke();
+        if (def && def.icon_key && imgs[def.icon_key]) ctx.drawImage(imgs[def.icon_key], ix + 4, iy + 4, iconSz - 8, iconSz - 8);
+        ctx.fillStyle = '#ffd700'; ctx.font = 'bold 10px Courier New'; ctx.textAlign = 'right';
+        ctx.fillText('Lv' + lv, ix + iconSz - 1, iy + 12);
+      }
+      oy += (rowsNeeded || 1) * (iconSz + gapI) + 15;
+
+      // Divider
+      ctx.strokeStyle = '#2a3a5a'; ctx.beginPath(); ctx.moveTo(LP_X + 10, oy); ctx.lineTo(LP_X + LP_W - 10, oy); ctx.stroke();
+      oy += 12;
+
+      // Stats
+      const statRows = [
+        { label: '💖 최대 체력', val: Math.round(player.maxHp), col: '#ff6666' },
+        { label: '🩹 회복',     val: player.regen > 0 ? '+' + player.regen.toFixed(1) + '/s' : '—', col: '#ff9988' },
+        { label: '🛡️ 방어력',   val: player.armor > 0 ? '+' + player.armor : '—', col: '#88bbff' },
+        { label: '🏃 이동 속도', val: Math.round(player.spd * player.moveMult), col: '#88ffcc' },
+        null,
+        { label: '⚔️ 피해량',   val: player.dmgMult !== 1 ? '+' + Math.round((player.dmgMult - 1) * 100) + '%' : '—', col: '#ff9900' },
+        { label: '🚀 탄속',     val: player.projSpd !== 1 ? '+' + Math.round((player.projSpd - 1) * 100) + '%' : '—', col: '#ffcc44' },
+        { label: '⏳ 지속시간', val: player.duration !== 1 ? '+' + Math.round((player.duration - 1) * 100) + '%' : '—', col: '#aa88ff' },
+        { label: '🔭 범위',     val: player.areaMult !== 1 ? '+' + Math.round((player.areaMult - 1) * 100) + '%' : '—', col: '#55ccff' },
+        null,
+        { label: '⏲️ 쿨타임',   val: player.cdMult !== 1 ? Math.round((player.cdMult - 1) * 100) + '%' : '—', col: '#ffaaff' },
+        { label: '🏹 탄수',     val: player.projAdd > 0 ? '+' + player.projAdd : '—', col: '#44ffaa' },
+        { label: '🧲 자석',     val: player.magnet > 100 ? player.magnet : '—', col: '#88aaff' },
+      ];
+
+      for (const row of statRows) {
+        if (!row) { oy += 10; continue; }
+        ctx.fillStyle = row.col; ctx.font = 'bold 16px Courier New'; ctx.textAlign = 'left';
+        ctx.fillText(row.label, LP_X + 15, oy + 12);
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right';
+        ctx.fillText(row.val, LP_X + LP_W - 15, oy + 12);
+        oy += 24;
+      }
+
+      // ── CENTER PANEL ──
+      const panX = LP_X + LP_W + 15;
+      const panW = W - panX - 15;
+      const panY = 15, panH = H - 30;
+
+      ctx.textAlign = 'center';
+      ctx.shadowBlur = 25; ctx.shadowColor = '#ffd700';
+      ctx.fillStyle = '#ffd700'; ctx.font = 'bold 44px Courier New';
+      ctx.fillText('레벨 업!', panX + panW / 2, panY + 55);
+      ctx.fillStyle = '#aabbdd'; ctx.font = 'bold 24px Courier New';
+      ctx.fillText('Lv.' + player.lv, panX + panW / 2, panY + 86);
+      ctx.shadowBlur = 0;
+
+      // Choices as vertical list (VS style)
+      const rowH = 80, rowGap = 8;
+      const listW = panW - 20;
+      const listX = panX + 10;
+      const totalListH = levelupOpts.length * rowH + (levelupOpts.length - 1) * rowGap;
+      const listStartY = Math.max(panY + 80, H / 2 - totalListH / 2);
+
       levelupOpts.forEach((opt, i) => {
-        const cx = startX + i * (cw + gap);
-        const hov = mouseX >= cx && mouseX <= cx + cw && mouseY >= startY && mouseY <= startY + ch;
-        let def, icon, name, desc, col, sub, iconImg;
-
-        if (opt.type === 'weapon') {
-          def = WDEFS[opt.id]; icon = def.icon; name = def.name; desc = def.desc; col = def.color;
-          sub = opt.nlv === 1 ? '새 무기!' : 'Lv.' + opt.nlv + '으로 강화';
-          iconImg = def.icon_key ? imgs[def.icon_key] : null;
-        }
-        else if (opt.type === 'evolution') {
-          def = WDEFS[opt.id]; name = def.name; desc = def.desc; col = '#ff4400';
-          sub = '⚡ 조합 무기!';
-          iconImg = def.icon_key ? imgs[def.icon_key] : null;
-        }
-        else if (opt.type === 'passive') {
-          def = PDEFS[opt.id]; icon = ''; name = def.name; desc = def.desc; col = '#aaaaff';
-          sub = '패시브 Lv.' + opt.nlv;
-          iconImg = def.icon_key ? imgs[def.icon_key] : null;
-        }
-        else if (opt.type === 'heal') {
-          icon = opt.icon; name = opt.name; desc = opt.desc; col = '#ff4444';
-          sub = '긴급 회복';
-        }
-        else if (opt.type === 'gold') {
-          icon = opt.icon; name = opt.name; desc = opt.desc; col = '#ffd700';
-          sub = '보너스 자원';
-        }
-
-        ctx.save();
+        const ry = listStartY + i * (rowH + rowGap);
+        const hov = mouseX >= listX && mouseX <= listX + listW && mouseY >= ry && mouseY <= ry + rowH;
         const isEvo = opt.type === 'evolution';
-        ctx.fillStyle = hov ? (isEvo ? '#2a0a0a' : '#1a2a3a') : (isEvo ? '#180505' : '#111827');
-        rr(cx, startY, cw, ch, 12); ctx.fill();
-        // Evolution card: golden+red pulsing border
+
+        let def, name, desc, col, sub, iconImg;
+        if (opt.type === 'weapon') {
+          def = WDEFS[opt.id]; name = def.name; desc = def.desc; col = def.color;
+          sub = opt.nlv === 1 ? '신규!' : 'Lv.' + opt.nlv + ' 강화';
+          iconImg = def.icon_key ? imgs[def.icon_key] : null;
+        } else if (opt.type === 'evolution') {
+          def = WDEFS[opt.id]; name = def.name; desc = def.desc; col = '#ff6622'; sub = '⚡ 조합!';
+          iconImg = def.icon_key ? imgs[def.icon_key] : null;
+        } else if (opt.type === 'passive') {
+          def = PDEFS[opt.id]; name = def.name; desc = def.desc; col = '#8899ff'; sub = 'Lv.' + opt.nlv;
+          iconImg = def.icon_key ? imgs[def.icon_key] : null;
+        } else if (opt.type === 'heal') {
+          name = opt.name; desc = opt.desc; col = '#ff4444'; sub = '회복';
+        } else if (opt.type === 'gold') {
+          name = opt.name; desc = opt.desc; col = '#ffd700'; sub = '자원';
+          iconImg = imgs.gold;
+        }
+
+        // Row background
+        ctx.fillStyle = hov ? (isEvo ? '#2a1000' : '#182030') : (isEvo ? '#120500' : '#0e1420');
+        rr(listX, ry, listW, rowH, 8); ctx.fill();
         if (isEvo) {
-          ctx.strokeStyle = `hsl(${(gtime * 120) % 360}, 100%, 60%)`; ctx.lineWidth = 3;
+          ctx.strokeStyle = `hsl(${(gtime * 180) % 360}, 100%, 60%)`; ctx.lineWidth = 2.5;
         } else {
-          ctx.strokeStyle = hov ? '#ffd700' : '#4a6090'; ctx.lineWidth = hov ? 2 : 1;
+          ctx.strokeStyle = hov ? col : '#2a3a5a'; ctx.lineWidth = hov ? 2 : 1;
         }
-        ctx.stroke();
+        rr(listX, ry, listW, rowH, 8); ctx.stroke();
 
-        ctx.fillStyle = '#888'; ctx.font = 'bold 14px Courier New'; ctx.textAlign = 'center';
-        ctx.fillText(`[${i + 1}]`, cx + cw / 2, startY + 22);
+        // Icon box (left)
+        const icSz = 58;
+        const icX = listX + 10, icY = ry + (rowH - icSz) / 2;
+        ctx.fillStyle = '#111828'; rr(icX, icY, icSz, icSz, 6); ctx.fill();
+        ctx.strokeStyle = hov ? col : '#2a3a5a'; ctx.lineWidth = 1;
+        rr(icX, icY, icSz, icSz, 6); ctx.stroke();
+        if (iconImg && iconImg.complete) ctx.drawImage(iconImg, icX + 4, icY + 4, icSz - 8, icSz - 8);
 
-        ctx.fillStyle = col; ctx.font = 'bold 13px Courier New';
-        ctx.fillText(sub, cx + cw / 2, startY + 46);
+        // Number
+        ctx.fillStyle = '#555'; ctx.font = 'bold 13px Courier New'; ctx.textAlign = 'left';
+        ctx.fillText('[' + (i + 1) + ']', listX + 6, ry + 14);
 
-        if (iconImg && iconImg.complete) {
-          ctx.drawImage(iconImg, cx + cw / 2 - 40, startY + 70, 80, 80);
-        } else {
-          ctx.font = '50px serif';
-          ctx.fillText(icon, cx + cw / 2, startY + 128);
-        }
+        // Name
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px Courier New'; ctx.textAlign = 'left';
+        ctx.fillText(name, icX + icSz + 12, ry + 27);
 
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Courier New';
-        wrapText(name, cx + cw / 2, startY + 165, cw - 16, 18);
+        // Sub-label (top right)
+        ctx.fillStyle = col; ctx.font = 'bold 13px Courier New'; ctx.textAlign = 'right';
+        ctx.fillText(sub, listX + listW - 10, ry + 22);
 
-        ctx.fillStyle = '#aaa'; ctx.font = '12px Courier New';
-        wrapText(desc, cx + cw / 2, startY + 220, cw - 16, 16);
-        ctx.restore();
+        // Description
+        ctx.fillStyle = '#8899aa'; ctx.font = '11px Courier New'; ctx.textAlign = 'left';
+        // Clip desc to row
+        const maxDescW = listW - icSz - 30;
+        let dStr = desc;
+        while (ctx.measureText(dStr).width > maxDescW && dStr.length > 10) dStr = dStr.slice(0, -1);
+        if (dStr !== desc) dStr += '…';
+        ctx.fillText(dStr, icX + icSz + 12, ry + 52);
       });
+
       ctx.restore();
     }
     // ─── Chest Reward System ─────────────────────────────
@@ -2143,7 +2465,7 @@
     }
     function clickChest(mx, my) {
       if (chestState === 'wait_open') {
-        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 130;
+        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 200;
         if (mx > bx && mx < bx + bw && my > by && my < by + bh) {
           chestState = 'animating';
           chestAnim = { timer: 0, frame: 0, frameCount: 0 };
@@ -2152,7 +2474,7 @@
           playBGM('chest');
         }
       } else if (chestState === 'done') {
-        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 180;
+        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 250;
         if (mx > bx && mx < bx + bw && my > by && my < by + bh) {
           for (const opt of chestRewardOpts) { applyOpt(opt, false); }
           sessionGold += chestGoldTarget;
@@ -2182,7 +2504,7 @@
           ctx.drawImage(ci, -120, -120, 240, 240);
           ctx.restore();
         }
-        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 130;
+        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 200;
         const hov = (mouseX > bx && mouseX < bx + bw && mouseY > by && mouseY < by + bh);
         ctx.fillStyle = hov ? '#ffd700' : '#e6c200';
         rr(bx, by, bw, bh, 10); ctx.fill();
@@ -2249,10 +2571,10 @@
       // 골드 카운팅 표시 (공통)
       const displayGoldVal = Math.floor(chestGoldCurrent);
       ctx.fillStyle = '#ffd700'; ctx.font = 'bold 36px Courier New'; ctx.textAlign = 'center';
-      ctx.fillText(displayGoldVal + ' G', W / 2, H / 2 + 110);
+      ctx.fillText(displayGoldVal + ' G', W / 2, H / 2 + 160);
 
       if (chestState === 'done') {
-        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 180;
+        const bw = 160, bh = 50, bx = W / 2 - bw / 2, by = H / 2 + 250;
         const hov = (mouseX > bx && mouseX < bx + bw && mouseY > by && mouseY < by + bh);
         ctx.fillStyle = hov ? '#ffd700' : '#e6c200';
         rr(bx, by, bw, bh, 10); ctx.fill();
@@ -2474,8 +2796,14 @@
       if (imgs.title && imgs.title.complete) ctx.drawImage(imgs.title, 0, 0, W, H);
       else { ctx.fillStyle = '#08080f'; ctx.fillRect(0, 0, W, H); }
       const t = performance.now() / 1000;
-      ctx.save(); ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffd700'; ctx.font = 'bold 18px Courier New'; ctx.fillText(`최고 기록: ${highscore}마리 처치`, W / 2, H - 220);
+      ctx.save();
+      
+      // High Score at top right
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffd700'; ctx.font = 'bold 22px Courier New';
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 5;
+      ctx.fillText(`HIGH SCORE : ${highLevel}`, W - 30, 48);
+      ctx.shadowBlur = 0;
 
       // Top Bar (Gold, Exit, Options)
       const tx = W / 2, ty = 40;
@@ -2488,26 +2816,111 @@
       if (imgs.btn_option && imgs.btn_option.complete) ctx.drawImage(imgs.btn_option, tx + 130, ty - 25, 80, 50);
 
       ctx.textAlign = 'center';
+      
+      const bw = 240, bh = 48;
+      const pivotX = W / 2;
+      const pivotY = H - 140; // Center 'Upgrade' button height
+      const gapX = 30;
+      const gapY = 30;
+
       menuItems.forEach((text, i) => {
-        const y = H - 160 + i * 42;
+        let bx, by;
+        if (i === 0) { // 시작
+          bx = pivotX - bw / 2;
+          by = pivotY - bh - gapY;
+        } else if (i === 1) { // 강화
+          bx = pivotX - bw / 2;
+          by = pivotY;
+        } else if (i === 2) { // 컬렉션
+          bx = pivotX - bw / 2 - bw - gapX;
+          by = pivotY;
+        } else if (i === 3) { // 잠금해제
+          bx = pivotX + bw / 2 + gapX;
+          by = pivotY;
+        }
+
         const isSel = i === menuIdx;
-        const btnImg = [imgs.btn_start, imgs.btn_strong, imgs.btn_collect, imgs.btn_unlock][i];
-        if (btnImg && btnImg.complete) {
-          ctx.globalAlpha = isSel ? 1 : 0.7;
-          ctx.drawImage(btnImg, W / 2 - 90, y - 18, 180, 36);
-          ctx.globalAlpha = 1;
-        } else { ctx.fillStyle = isSel ? '#fff' : '#999'; ctx.fillText(text, W / 2, y); }
+        
+        ctx.save();
+        ctx.globalAlpha = isSel ? 1 : 0.75;
+        
+        // Button background
+        const grad = ctx.createLinearGradient(bx, by, bx, by + bh);
+        if (i === 1) { // Upgrade uses Green theme
+          grad.addColorStop(0, isSel ? '#4c8c4a' : '#2a5a2a');
+          grad.addColorStop(1, isSel ? '#2a5a2a' : '#142c14');
+        } else { // Standard theme
+          grad.addColorStop(0, isSel ? '#4a5b8c' : '#2a3a5a');
+          grad.addColorStop(1, isSel ? '#1a2a4a' : '#141c2c');
+        }
+        
+        ctx.fillStyle = grad;
+        rr(bx, by, bw, bh, 10); ctx.fill();
+        
+        // Border
+        if (i === 1) ctx.strokeStyle = isSel ? '#77ff77' : '#4a8a4a';
+        else ctx.strokeStyle = isSel ? '#ffd700' : '#4a5a8a';
+        
+        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        rr(bx, by, bw, bh, 10); ctx.stroke();
+        
+        // Glossy Highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath();
+        ctx.moveTo(bx + 10, by + 2);
+        ctx.lineTo(bx + bw - 10, by + 2);
+        ctx.quadraticCurveTo(bx + bw - 2, by + 2, bx + bw - 2, by + 10);
+        ctx.lineTo(bx + bw - 2, by + bh/2);
+        ctx.lineTo(bx + 2, by + bh/2);
+        ctx.lineTo(bx + 2, by + 10);
+        ctx.quadraticCurveTo(bx + 2, by + 2, bx + 10, by + 2);
+        ctx.fill();
+
+        // Text rendering
+        ctx.fillStyle = isSel ? '#ffffff' : '#bbbbcc';
+        ctx.font = isSel ? 'bold 24px Courier New' : 'bold 22px Courier New';
+        ctx.textAlign = 'center';
+        
+        // Shadow for text
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1;
+        ctx.fillText(text, bx + bw/2, by + bh/2 + 8);
+        ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+        
+        ctx.restore();
 
         if (isSel && imgs.cursor && imgs.cursor.complete) {
-          const tw = 110;
-          const ox = 30 + Math.sin(t * 10) * 5;
-          ctx.drawImage(imgs.cursor, W / 2 - tw - ox - 15, y - 18, 30, 30);
-          ctx.save(); ctx.translate(W / 2 + tw + ox + 15, y - 18); ctx.scale(-1, 1);
-          ctx.drawImage(imgs.cursor, -15, 0, 30, 30); ctx.restore();
+          const tw = Math.max(140, bw/2 + 20);
+          const ox = 25 + Math.sin(t * 10) * 5;
+          ctx.drawImage(imgs.cursor, bx + bw/2 - tw - ox - 15, by + bh/2 - 20, 32, 32);
+          ctx.save(); ctx.translate(bx + bw/2 + tw + ox + 15, by + bh/2 - 20); ctx.scale(-1, 1);
+          ctx.drawImage(imgs.cursor, -15, 0, 32, 32); ctx.restore();
         }
       });
       ctx.restore();
     }
+
+    function drawEnding() {
+      if (imgs.endingbg && imgs.endingbg.complete && imgs.endingbg.naturalWidth > 0) {
+        ctx.drawImage(imgs.endingbg, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#ffd700'; ctx.font = 'bold 45px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText('승리!', W / 2, H / 2);
+      }
+
+      // Draw ending button at bottom right
+      const bw = 240, bh = 80;
+      const bx = W - bw - 40, by = H - bh - 40;
+      if (imgs.endingbtn && imgs.endingbtn.complete && imgs.endingbtn.naturalWidth > 0) {
+        ctx.drawImage(imgs.endingbtn, bx, by, bw, bh);
+      } else {
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.8)'; rr(bx, by, bw, bh, 10); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; rr(bx, by, bw, bh, 10); ctx.stroke();
+        ctx.fillStyle = '#000'; ctx.font = 'bold 22px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText('결과 보기', bx + bw / 2, by + bh / 2 + 8);
+      }
+    }
+
     function drawCharSel() {
       ctx.fillStyle = 'rgba(0,0,0,0.95)'; ctx.fillRect(0, 0, W, H);
       ctx.save(); ctx.textAlign = 'center';
@@ -3028,6 +3441,7 @@
         }
       } else if (gstate === 'chestopen') { drawGround(); drawGameEntities(); drawChestOpen(); }
       else if (gstate === 'dead' || gstate === 'win') { drawResults(); }
+      else if (gstate === 'ending') { drawEnding(); }
       ctx.restore();
     }
 
@@ -3084,7 +3498,7 @@
         const s = toS(e.x, e.y); if (s.x < -90 || s.x > W + 90 || s.y < -90 || s.y > H + 90) continue;
         ctx.save();
         let imgKey = e.type;
-        if (e.type === 'warqueen') imgKey = 'warqueen' + (e.facing || 'right');
+        if (e.type === 'warqueen' || e.type === 'diabolus') imgKey = e.type + (e.facing || 'right');
         if (e.type === 'ricemonkey') {
           drawRicemonkey(s.x, s.y, e.hp, e.maxHp, e.frame);
         } else {

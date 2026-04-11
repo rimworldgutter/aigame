@@ -74,7 +74,7 @@
     mkImg('chest', 'chest.png');
     mkImg('chestfind', 'chestfind.png');
     mkImg('chestend', 'chestend.png');
-    mkImg('chestanimation', 'chestanimation.png');
+    mkImg('chestanimation', 'chestanimation_opt.webp');
     mkImg('title', 'titlescreen.png');
     mkImg('cursor', 'titlecursor.png');
     mkImg('btn_start', 'startbutton.png');
@@ -799,7 +799,7 @@
         if (!chestAnim) return;
         const img = imgs.chestanimation;
         if (img && img.complete && img.naturalWidth > 0) {
-          if (!chestAnim.frameCount) chestAnim.frameCount = Math.max(1, Math.round(img.naturalWidth / img.naturalHeight));
+          if (!chestAnim.frameCount) chestAnim.frameCount = 275;
           chestAnim.timer += dt;
           const fps = Math.max(1, chestAnim.frameCount / 12.0);
           chestAnim.frame = Math.floor(chestAnim.timer * fps);
@@ -968,10 +968,8 @@
           if (['cheese', 'magnet', 'powerbeam', 'bangjong'].includes(it.type)) {
             if (it.type === 'magnet') { 
               for (const g of gems) g.magnetized = true; 
-              addNotif('다먹지에: 주변 보석 흡수!', '#4aafff');
             } else if (it.type === 'cheese') {
               player.hp = Math.min(player.maxHp, player.hp + 30);
-              addNotif('치즈: 체력 30 회복!', '#ff4444');
             } else if (it.type === 'powerbeam') {
               for (const e of enemies) {
                 if (!e.dead && !e.boss && !e.isCandle && e.type !== 'warqueen') {
@@ -982,11 +980,9 @@
                   }
                 }
               }
-              addNotif('궤도폭격: 주변 적 섬멸!', '#ff0000');
               cam.shake += 20;
             } else if (it.type === 'bangjong') {
               freezeTimer = 10;
-              addNotif('방송종료: 10초간 적 빙결!', '#00ffff');
             }
             sfx.levelup();
           }
@@ -1089,8 +1085,15 @@
       ctx.translate(0, bob);
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        if (freezeTimer > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-atop';
+          ctx.fillStyle = 'rgba(0, 150, 255, 0.45)';
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.restore();
+        }
       } else {
-        ctx.fillStyle = '#888'; ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.fillStyle = freezeTimer > 0 ? '#4488ff' : '#888'; ctx.fillRect(-w / 2, -h / 2, w, h);
       }
       // if(hp<mhp*0.99){
       //   hpBar(-bw/2,-h/2-10,bw,boss?6:3,hp/mhp,boss?'#ff5533':'#ff3333');
@@ -1339,13 +1342,16 @@
       } else if (chestState === 'animating') {
         const img = imgs.chestanimation;
         if (img && img.complete && img.naturalWidth > 0 && chestAnim) {
-          const fc = Math.max(1, chestAnim.frameCount || 1);
-          const fw = img.naturalWidth / fc;
-          const f = Math.min(Math.max(0, chestAnim.frame), fc - 1);
+          const cols = 16;
+          const fw = 256;
+          const fh = 256;
+          const f = Math.min(Math.max(0, chestAnim.frame), 274);
+          const col = f % cols;
+          const row = Math.floor(f / cols);
           const sz = 280;
           ctx.save(); ctx.translate(W / 2, H / 2 - 30);
           ctx.shadowBlur = 40; ctx.shadowColor = '#ffd700';
-          ctx.drawImage(img, f * fw, 0, fw, img.naturalHeight, -sz / 2, -sz / 2, sz, sz);
+          ctx.drawImage(img, col * fw, row * fh, fw, fh, -sz / 2, -sz / 2, sz, sz);
           ctx.shadowBlur = 0; ctx.restore();
         }
 
@@ -1618,9 +1624,16 @@
         const w = (frameW / nh) * h;
 
         ctx.drawImage(img, f * frameW, 0, frameW, nh, -w / 2, -h / 2, w, h);
+        if (freezeTimer > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-atop';
+          ctx.fillStyle = 'rgba(0, 150, 255, 0.45)';
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.restore();
+        }
         if (hp < mhp * 0.99) hpBar(-13, -h / 2 - 6, 26, 3, hp / mhp);
       } else {
-        ctx.fillStyle = '#aa9977'; ctx.fillRect(-15, -15, 30, 30);
+        ctx.fillStyle = freezeTimer > 0 ? '#4488ff' : '#aa9977'; ctx.fillRect(-15, -15, 30, 30);
         if (hp < mhp * 0.99) hpBar(-13, -22, 26, 3, hp / mhp);
       }
       ctx.restore();
@@ -1652,7 +1665,7 @@
         } else {
           drawImgSprite(imgs[imgKey], s.x, s.y, e.sz * 2.5, e.sz * 2.5, e.hp, e.maxHp, e.sz * 2, e.frame, e.boss);
         }
-        if (e.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, e.flash * 8)})`; ctx.beginPath(); ctx.arc(s.x, s.y, e.sz + 5, 0, Math.PI * 2); ctx.fill(); }
+        // if (e.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, e.flash * 8)})`; ctx.beginPath(); ctx.arc(s.x, s.y, e.sz + 5, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
       // player

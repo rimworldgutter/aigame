@@ -30,7 +30,7 @@
 
 <body>
   <canvas id="c"></canvas>
-  <script>
+  <script type="module">
     'use strict';
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
@@ -38,126 +38,115 @@
     canvas.width = W; canvas.height = H;
 
     // ─── Image Loading ────────────────────────────────────
+    const imgMeta = await fetch("./assets/img/ImageMeta.JSON").then((res) => res.json());
     const imgs = {};
     function mkImg(k, s) { const i = new Image(); i.src = s; imgs[k] = i; }
-    mkImg('player', 'gutter.png');
-    mkImg('daramg', 'daramg.png');
-    mkImg('pigskin', 'pigskin.png');
-    mkImg('yttakin', 'yttakin.png');
-    mkImg('tribe', 'tribe.png');
-    mkImg('warg', 'warg.png');
-    mkImg('boomalope', 'boomalope.png');
-    mkImg('yorkshire', 'yorkshire.png');
-    mkImg('trumbo', 'trumbo.png');
-    mkImg('lancer', 'lancer.png');
-    mkImg('centipede', 'centipede.png');
-    mkImg('megaspider', 'megaspider.png');
-    mkImg('alphatrumbo', 'alphatrumbo.png');
-    mkImg('hivequeen', 'hivequeen.png');
-    mkImg('warqueenleft', 'warqueenleft.png');
-    mkImg('warqueenright', 'warqueenright.png');
-    mkImg('bow', 'bow.png');
-    mkImg('candle', 'candle.png');
-    mkImg('cheese', 'cheese.png');
-    mkImg('powerbeam', 'powerbeam.png');
-    mkImg('bangjong', 'bangjong.png');
-    mkImg('magnet_icon', 'magnet.png');
-    mkImg('spear', 'spear.png');
-    mkImg('grenade', 'grenade.png');
-    mkImg('flamegun', 'flamegun.png');
-    mkImg('longsword', 'longsword.png');
-    mkImg('mortar', 'mortar.png');
-    mkImg('assaultrifle', 'assaultrifle.png');
-    mkImg('bg', 'coolbank.png');
-    mkImg('ricemonkey', 'ricemonkeysheet.png');
-    mkImg('chest', 'chest.png');
-    mkImg('chestfind', 'chestfind.png');
-    mkImg('chestend', 'chestend.png');
-    mkImg('chestanimation', 'chestanimation_opt.webp');
-    mkImg('title', 'titlescreen.png');
-    mkImg('cursor', 'titlecursor.png');
-    mkImg('btn_start', 'startbutton.png');
-    mkImg('btn_strong', 'strongbutton.png');
-    mkImg('btn_collect', 'collectbutton.png');
-    mkImg('btn_unlock', 'unlock.png');
-    mkImg('btn_exit', 'exitbutton.png');
-    mkImg('btn_option', 'optionbutton.png');
-    mkImg('gold_bg', 'goldscreen.png');
-    mkImg('gutterleft', 'gutterleft.png');
-    mkImg('gutterright', 'gutterright.png');
-    mkImg('Tynanleft', 'Tynanleft.png');
-    mkImg('Tynanright', 'Tynanright.png');
-    mkImg('TynanBook', 'TynanBook.png');
-    mkImg('gutterok', 'gutterok.png');
-    mkImg('insectface', 'insectface.png');
-    mkImg('insectleft', 'insectleft.png');
-    mkImg('insectright', 'insectright.png');
-    mkImg('gold', 'gold.png');
-    mkImg('spinach', 'Spinach.png');
-    mkImg('armor', 'armor.png');
-    mkImg('tome', 'tome.png');
-    mkImg('candelabrador', 'Candelabrador.png');
-    mkImg('bracer', 'bracer.png');
-    mkImg('spellbinder', 'spellbinder.png');
-    mkImg('duplicator', 'duplicator.png');
-    mkImg('wings', 'wings.png');
-    mkImg('attractorb', 'attractorb.png');
-    mkImg('redheart', 'redheart.png');
-    mkImg('lightning', 'lightning.png');
-    mkImg('gamedone', 'gamedone.png');
-    mkImg('gutterrage', 'gutterrage.png');
-    mkImg('blackheart', 'blackheart.png');
-    mkImg('duckkov', 'duckkov.png');
-    mkImg('1000year', '1000year.png');
-    mkImg('danzo', 'danzo.png');
-    mkImg('stoneshard', 'stoneshard.jpg');
-    mkImg('hellfire', 'diablohellfire.png');
-    mkImg('pazizik', 'pazizik.png');
-    mkImg('rimworlddlc', 'rimworlddlc.png');
-    mkImg('rimworldblack', 'RIMWORLDBLACK.png');
-    mkImg('ryoiki_tenkai', 'RyoikiTenkai.png');
-    mkImg('infiniterimworld', 'infiniterimworld.png');
-    mkImg('purchase', 'purchase.png');
-    mkImg('dontknow', 'dontknow.png');
-    mkImg('hypermode', 'hypermode.png');
+
+    for (const [key, value] of Object.entries(imgMeta)) {
+      mkImg(key, value);
+    }
+
 
     // ─── Audio ───────────────────────────────────────────
     const bgmTracks = {
-      peace: new Audio('peace.mp3'),
-      raid1: new Audio('raid1.mp3'),
-      raid2: new Audio('raid2.mp3'),
-      raid3: new Audio('raid3.mp3'),
-      ending: new Audio('ending.mp3'),
-      chest: new Audio('chestbgm.mp3'),
-      ryoiki: new Audio('RyoikiTenkai.mp3')
+      start: new Audio("./assets/audio/start.mp3"),
+      peace: new Audio('./assets/audio/peace.mp3'),
+      raid1: new Audio('./assets/audio/raid1.mp3'),
+      raid2: new Audio('./assets/audio/raid2.mp3'),
+      raid3: new Audio('./assets/audio/raid3.mp3'),
+      ending: new Audio('./assets/audio/ending.mp3'),
+      chest: new Audio('./assets/audio/chestbgm.mp3'),
+      ryoiki: new Audio('./assets/audio/RyoikiTenkai.mp3')
     };
     Object.values(bgmTracks).forEach(a => { a.loop = true; a.volume = 0.4; });
 
     const hurtSounds = {
-      gutter: new Audio('ohmygod.mp3'),
-      insect: new Audio('insectah.mp3'),
-      gutterDeath: new Audio('ohmygoddeath.mp3'),
-      insectDeath: new Audio('C.VA.mp3')
+      gutter: new Audio('./assets/audio/ohmygod.mp3'),
+      insect: new Audio('./assets/audio/insectah.mp3'),
+      gutterDeath: new Audio('./assets/audio/ohmygoddeath.mp3'),
+      insectDeath: new Audio('./assets/audio/C.VA.mp3')
     };
     Object.values(hurtSounds).forEach(a => { a.loop = false; a.volume = 0.6; });
-    const sfxGuilty = new Audio('guilty.mp3'); sfxGuilty.volume = 0.8;
-    const sfxPazizik = new Audio('chzzksound.mp3'); sfxPazizik.volume = 0.7;
+    const sfxGuilty = new Audio('./assets/audio/guilty.mp3'); sfxGuilty.volume = 0.8;
+    const sfxPazizik = new Audio('./assets/audio/chzzksound.mp3'); sfxPazizik.volume = 0.7;
+
+    const soundeffect = {
+      raidAlert: new Audio("./assets/audio/raidalert.mp3"),
+      start: new Audio("./assets/audio/start.mp3"),
+
+    };
+    Object.values(soundeffect).forEach((a) => {
+      a.loop = false;
+      a.volume = 0.6;
+    });
 
     let currentTrackName = null;
+    let fadeInterval = null;
+
     function playBGM(name) {
-      if (currentTrackName === name && (name === null || !bgmTracks[name].paused)) return;
-      if (currentTrackName && bgmTracks[currentTrackName]) {
-        bgmTracks[currentTrackName].pause();
-        bgmTracks[currentTrackName].currentTime = 0;
-      }
+      if (
+        currentTrackName === name &&
+        (name === null || !bgmTracks[name].paused)
+      )
+        return;
+
+      const oldTrackName = currentTrackName;
       currentTrackName = name;
-      if (name && bgmTracks[name]) {
-        bgmTracks[name].volume = bgmVol;
-        bgmTracks[name].play().catch(e => console.log("BGM play failed:", e));
+
+      const oldTrack = oldTrackName ? bgmTracks[oldTrackName] : null;
+      const newTrack = name ? bgmTracks[name] : null;
+
+      if (fadeInterval) clearInterval(fadeInterval);
+
+      if (newTrack) {
+        newTrack.volume = 0;
+        newTrack.play().catch((e) => console.log("BGM play failed:", e));
+      }
+
+      const fadeSteps = 20;
+      const fadeDuration = 1000; // 1 second crossfade
+      const intervalMs = fadeDuration / fadeSteps;
+      const volStep = bgmVol / fadeSteps;
+
+      fadeInterval = setInterval(() => {
+        let finished = true;
+
+        // Fade out previous track
+        if (oldTrack) {
+          let v = oldTrack.volume - volStep;
+          if (v <= 0) {
+            oldTrack.volume = 0;
+            oldTrack.pause();
+            oldTrack.currentTime = 0;
+          } else {
+            oldTrack.volume = v;
+            finished = false;
+          }
+        }
+
+        // Fade in new track
+        if (newTrack) {
+          let v = newTrack.volume + volStep;
+          if (v >= bgmVol) {
+            newTrack.volume = bgmVol;
+          } else {
+            newTrack.volume = v;
+            finished = false;
+          }
+        }
+
+        if (finished) clearInterval(fadeInterval);
+      }, intervalMs);
+    }
+
+    function playSoundEffect(name) {
+      if (soundeffect[name]) {
+        soundeffect[name].currentTime = 0;
+        soundeffect[name].play().catch((e) => console.log("Sound effect play failed:", e));
       }
     }
 
-    const titleBgm = new Audio('titlemusic.mp3');
+    const titleBgm = new Audio('./assets/audio/titlemusic.mp3');
     titleBgm.loop = true;
     titleBgm.volume = 0.6;
     function stopGameBGM() {
@@ -274,10 +263,10 @@
 
     // ─── Weapon Defs ─────────────────────────────────────
     const PDEFS = {
-      spinach: { id: 'spinach', name: '시금치', icon_key: 'spinach', maxLv: 3, desc: '피해량이 10% 증가합니다.' },
+      spinach: { id: 'spinach', name: '시금치', icon_key: 'Spinach', maxLv: 3, desc: '피해량이 10% 증가합니다.' },
       armor: { id: 'armor', name: '갑옷', icon_key: 'armor', maxLv: 3, desc: '방어력 +1, 반격 피해가 10% 증가합니다.' },
       tome: { id: 'tome', name: '빈 책', icon_key: 'tome', maxLv: 3, desc: '공격 재사용 대기시간이 8% 감소합니다.' },
-      candelabrador: { id: 'candelabrador', name: '촛대', icon_key: 'candelabrador', maxLv: 3, desc: '공격 범위가 10% 증가합니다.' },
+      candelabrador: { id: 'candelabrador', name: '촛대', icon_key: 'Candelabrador', maxLv: 3, desc: '공격 범위가 10% 증가합니다.' },
       bracer: { id: 'bracer', name: '팔보호대', icon_key: 'bracer', maxLv: 3, desc: '투사체 속도가 10% 증가합니다.' },
       spellbinder: { id: 'spellbinder', name: '주문속박기', icon_key: 'spellbinder', maxLv: 3, desc: '공격 지속시간이 10% 증가합니다.' },
       duplicator: { id: 'duplicator', name: '복제 반지', icon_key: 'duplicator', maxLv: 3, desc: '투사체 수가 1개 증가합니다.' },
@@ -289,58 +278,58 @@
 
     // ─── Upgrade System Defs ─────────────────────────────
     const UPGRADE_DEFS = {
-      spinach:      { maxRank: 5, effect: 'dmgMult',  perRank: 0.05,  desc: '랭크당 피해량이 5% 증가합니다 (최대 +25%).' },
-      armor:        { maxRank: 5, effect: 'armor',    perRank: 1,     desc: '랭크당 방어력이 1 증가합니다 (최대 +5).' },
-      redheart:     { maxRank: 5, effect: 'regen',    perRank: 0.5,   desc: '랭크당 HP 회복이 0.5/초 증가합니다 (최대 +2.5/초).' },
-      blackheart:   { maxRank: 5, effect: 'dmgRed',   perRank: 0.04,  desc: '랭크당 피해 감소가 4% 증가합니다 (최대 +20%).' },
-      tome:         { maxRank: 5, effect: 'cdMult',   perRank: -0.08, desc: '랭크당 쿨타임이 8% 감소합니다 (최대 -40%).' },
-      candelabrador:{ maxRank: 5, effect: 'areaMult', perRank: 0.10,  desc: '랭크당 공격 범위가 10% 증가합니다 (최대 +50%).' },
-      bracer:       { maxRank: 5, effect: 'projSpd',  perRank: 0.10,  desc: '랭크당 투사체 속도가 10% 증가합니다 (최대 +50%).' },
-      spellbinder:  { maxRank: 5, effect: 'duration', perRank: 0.10,  desc: '랭크당 지속시간이 10% 증가합니다 (최대 +50%).' },
-      duplicator:   { maxRank: 5, effect: 'projAdd',  perRank: 1,     desc: '랭크당 투사체 수가 1개 증가합니다 (최대 +5).' },
-      wings:        { maxRank: 5, effect: 'moveMult', perRank: 0.10,  desc: '랭크당 이동 속도가 10% 증가합니다 (최대 +50%).' },
-      attractorb:   { maxRank: 5, effect: 'magnet',   perRank: 30,    desc: '랭크당 자석 범위가 30 증가합니다 (최대 +150).' }
+      spinach: { maxRank: 5, effect: 'dmgMult', perRank: 0.05, desc: '랭크당 피해량이 5% 증가합니다 (최대 +25%).' },
+      armor: { maxRank: 5, effect: 'armor', perRank: 1, desc: '랭크당 방어력이 1 증가합니다 (최대 +5).' },
+      redheart: { maxRank: 5, effect: 'regen', perRank: 0.5, desc: '랭크당 HP 회복이 0.5/초 증가합니다 (최대 +2.5/초).' },
+      blackheart: { maxRank: 5, effect: 'dmgRed', perRank: 0.04, desc: '랭크당 피해 감소가 4% 증가합니다 (최대 +20%).' },
+      tome: { maxRank: 5, effect: 'cdMult', perRank: -0.08, desc: '랭크당 쿨타임이 8% 감소합니다 (최대 -40%).' },
+      candelabrador: { maxRank: 5, effect: 'areaMult', perRank: 0.10, desc: '랭크당 공격 범위가 10% 증가합니다 (최대 +50%).' },
+      bracer: { maxRank: 5, effect: 'projSpd', perRank: 0.10, desc: '랭크당 투사체 속도가 10% 증가합니다 (최대 +50%).' },
+      spellbinder: { maxRank: 5, effect: 'duration', perRank: 0.10, desc: '랭크당 지속시간이 10% 증가합니다 (최대 +50%).' },
+      duplicator: { maxRank: 5, effect: 'projAdd', perRank: 1, desc: '랭크당 투사체 수가 1개 증가합니다 (최대 +5).' },
+      wings: { maxRank: 5, effect: 'moveMult', perRank: 0.10, desc: '랭크당 이동 속도가 10% 증가합니다 (최대 +50%).' },
+      attractorb: { maxRank: 5, effect: 'magnet', perRank: 30, desc: '랭크당 자석 범위가 30 증가합니다 (최대 +150).' }
     };
-    const UPGRADE_ORDER = ['spinach','armor','redheart','blackheart','tome','candelabrador','bracer','spellbinder','duplicator','wings','attractorb'];
+    const UPGRADE_ORDER = ['spinach', 'armor', 'redheart', 'blackheart', 'tome', 'candelabrador', 'bracer', 'spellbinder', 'duplicator', 'wings', 'attractorb'];
 
     // ─── Collection Items List ────────────────────────────
     const COLLECTION_ITEMS = [
       // Base Weapons
-      { id: 'pistol',       type: 'weapon',    name: '거찮은가',          icon_key: 'gutterok',    category: '무기' },
-      { id: 'knife',        type: 'weapon',    name: '게임 기획의 정석',   icon_key: 'TynanBook',   category: '무기' },
-      { id: 'bow',          type: 'weapon',    name: '장궁',              icon_key: 'bow',         category: '무기' },
-      { id: 'spear',        type: 'weapon',    name: '투창',              icon_key: 'spear',       category: '무기' },
-      { id: 'flamegun',     type: 'weapon',    name: '소이탄 발사기',      icon_key: 'flamegun',    category: '무기' },
-      { id: 'longsword',    type: 'weapon',    name: '장검',              icon_key: 'longsword',   category: '무기' },
-      { id: 'mortar',       type: 'weapon',    name: '박격포',            icon_key: 'mortar',      category: '무기' },
-      { id: 'assaultrifle', type: 'weapon',    name: '돌격소총',          icon_key: 'assaultrifle',category: '무기' },
-      { id: 'lightning',    type: 'weapon',    name: '번개반지',          icon_key: 'lightning',   category: '무기' },
+      { id: 'pistol', type: 'weapon', name: '거찮은가', icon_key: 'gutterok', category: '무기' },
+      { id: 'knife', type: 'weapon', name: '게임 기획의 정석', icon_key: 'TynanBook', category: '무기' },
+      { id: 'bow', type: 'weapon', name: '장궁', icon_key: 'bow', category: '무기' },
+      { id: 'spear', type: 'weapon', name: '투창', icon_key: 'spear', category: '무기' },
+      { id: 'flamegun', type: 'weapon', name: '소이탄 발사기', icon_key: 'flamegun', category: '무기' },
+      { id: 'longsword', type: 'weapon', name: '장검', icon_key: 'longsword', category: '무기' },
+      { id: 'mortar', type: 'weapon', name: '박격포', icon_key: 'mortar', category: '무기' },
+      { id: 'assaultrifle', type: 'weapon', name: '돌격소총', icon_key: 'assaultrifle', category: '무기' },
+      { id: 'lightning', type: 'weapon', name: '번개반지', icon_key: 'lightning', category: '무기' },
       // Evolved Weapons
-      { id: 'guilty',       type: 'weapon',    name: '죄책감',            icon_key: 'gutterrage',  category: '조합무기' },
-      { id: 'duckkov',      type: 'weapon',    name: '덕코프',            icon_key: 'duckkov',     category: '조합무기' },
-      { id: '1000year',     type: 'weapon',    name: '천년림월드',         icon_key: '1000year',    category: '조합무기' },
-      { id: 'danzo',        type: 'weapon',    name: '더 열 심 히 단 조 하 라', icon_key: 'danzo',  category: '조합무기' },
-      { id: 'electrician',  type: 'weapon',    name: '전기기사',          icon_key: 'stoneshard',  category: '조합무기' },
-      { id: 'hellfire',     type: 'weapon',    name: '디아블로 1 헬파이어', icon_key: 'hellfire',   category: '조합무기' },
-      { id: 'pazizik',      type: 'weapon',    name: '파지직',            icon_key: 'pazizik',     category: '조합무기' },
-      { id: 'rimworlddlc',  type: 'weapon',    name: '림월드DLC',         icon_key: 'rimworlddlc', category: '조합무기' },
+      { id: 'guilty', type: 'weapon', name: '죄책감', icon_key: 'gutterrage', category: '조합무기' },
+      { id: 'duckkov', type: 'weapon', name: '덕코프', icon_key: 'duckkov', category: '조합무기' },
+      { id: '1000year', type: 'weapon', name: '천년림월드', icon_key: '1000year', category: '조합무기' },
+      { id: 'danzo', type: 'weapon', name: '더 열 심 히 단 조 하 라', icon_key: 'danzo', category: '조합무기' },
+      { id: 'electrician', type: 'weapon', name: '전기기사', icon_key: 'stoneshard', category: '조합무기' },
+      { id: 'hellfire', type: 'weapon', name: '디아블로 1 헬파이어', icon_key: 'hellfire', category: '조합무기' },
+      { id: 'pazizik', type: 'weapon', name: '파지직', icon_key: 'pazizik', category: '조합무기' },
+      { id: 'rimworlddlc', type: 'weapon', name: '림월드DLC', icon_key: 'rimworlddlc', category: '조합무기' },
       // Passives
-      { id: 'spinach',      type: 'passive',   name: '시금치',            icon_key: 'spinach',     category: '장신구', desc: '피해량이 10% 증가합니다.' },
-      { id: 'armor',        type: 'passive',   name: '갑옷',              icon_key: 'armor',       category: '장신구', desc: '방어력 +1, 반격 피해 10% 증가.' },
-      { id: 'tome',         type: 'passive',   name: '빈 책',             icon_key: 'tome',        category: '장신구', desc: '쿨타임이 8% 감소합니다.' },
-      { id: 'candelabrador',type: 'passive',   name: '촛대',              icon_key: 'candelabrador',category: '장신구', desc: '공격 범위가 10% 증가합니다.' },
-      { id: 'bracer',       type: 'passive',   name: '팔보호대',          icon_key: 'bracer',      category: '장신구', desc: '투사체 속도가 10% 증가합니다.' },
-      { id: 'spellbinder',  type: 'passive',   name: '주문속박기',         icon_key: 'spellbinder', category: '장신구', desc: '공격 지속시간이 10% 증가합니다.' },
-      { id: 'duplicator',   type: 'passive',   name: '복제 반지',         icon_key: 'duplicator',  category: '장신구', desc: '투사체 수가 1개 증가합니다.' },
-      { id: 'wings',        type: 'passive',   name: '날개',              icon_key: 'wings',       category: '장신구', desc: '이동 속도가 10% 증가합니다.' },
-      { id: 'attractorb',   type: 'passive',   name: '매혹구',            icon_key: 'attractorb',  category: '장신구', desc: '아이템 획득 범위가 증가합니다.' },
-      { id: 'redheart',     type: 'passive',   name: '붉은심장',          icon_key: 'redheart',    category: '장신구', desc: '레벨당 HP 회복 +0.2/초.' },
-      { id: 'blackheart',   type: 'passive',   name: '검은심장',          icon_key: 'blackheart',  category: '장신구', desc: '치명타 확률 및 피해량이 증가합니다.' },
+      { id: 'spinach', type: 'passive', name: '시금치', icon_key: 'Spinach', category: '장신구', desc: '피해량이 10% 증가합니다.' },
+      { id: 'armor', type: 'passive', name: '갑옷', icon_key: 'armor', category: '장신구', desc: '방어력 +1, 반격 피해 10% 증가.' },
+      { id: 'tome', type: 'passive', name: '빈 책', icon_key: 'tome', category: '장신구', desc: '쿨타임이 8% 감소합니다.' },
+      { id: 'candelabrador', type: 'passive', name: '촛대', icon_key: 'Candelabrador', category: '장신구', desc: '공격 범위가 10% 증가합니다.' },
+      { id: 'bracer', type: 'passive', name: '팔보호대', icon_key: 'bracer', category: '장신구', desc: '투사체 속도가 10% 증가합니다.' },
+      { id: 'spellbinder', type: 'passive', name: '주문속박기', icon_key: 'spellbinder', category: '장신구', desc: '공격 지속시간이 10% 증가합니다.' },
+      { id: 'duplicator', type: 'passive', name: '복제 반지', icon_key: 'duplicator', category: '장신구', desc: '투사체 수가 1개 증가합니다.' },
+      { id: 'wings', type: 'passive', name: '날개', icon_key: 'wings', category: '장신구', desc: '이동 속도가 10% 증가합니다.' },
+      { id: 'attractorb', type: 'passive', name: '매혹구', icon_key: 'attractorb', category: '장신구', desc: '아이템 획득 범위가 증가합니다.' },
+      { id: 'redheart', type: 'passive', name: '붉은심장', icon_key: 'redheart', category: '장신구', desc: '레벨당 HP 회복 +0.2/초.' },
+      { id: 'blackheart', type: 'passive', name: '검은심장', icon_key: 'blackheart', category: '장신구', desc: '치명타 확률 및 피해량이 증가합니다.' },
       // Consumables
-      { id: 'cheese',       type: 'consumable',name: '치즈',              icon_key: 'cheese',      category: '소모품', desc: 'HP를 회복합니다.' },
-      { id: 'magnet_col',   type: 'consumable',name: '자석',              icon_key: 'magnet_icon', category: '소모품', desc: '주변의 모든 젬을 끌어당깁니다.' },
-      { id: 'powerbeam',    type: 'consumable',name: '궤도폭격',          icon_key: 'powerbeam',   category: '소모품', desc: '강력한 레이저 빔으로 넓은 범위를 공격합니다.' },
-      { id: 'bangjong',     type: 'consumable',name: '방송종료',          icon_key: 'bangjong',    category: '소모품', desc: '잠시 동안 적의 움직임을 멈춥니다.' }
+      { id: 'cheese', type: 'consumable', name: '치즈', icon_key: 'cheese', category: '소모품', desc: 'HP를 회복합니다.' },
+      { id: 'magnet_col', type: 'consumable', name: '자석', icon_key: 'magnet', category: '소모품', desc: '주변의 모든 젬을 끌어당깁니다.' },
+      { id: 'powerbeam', type: 'consumable', name: '궤도폭격', icon_key: 'powerbeam', category: '소모품', desc: '강력한 레이저 빔으로 넓은 범위를 공격합니다.' },
+      { id: 'bangjong', type: 'consumable', name: '방송종료', icon_key: 'bangjong', category: '소모품', desc: '잠시 동안 적의 움직임을 멈춥니다.' }
     ];
 
     const WDEFS = {
@@ -488,7 +477,7 @@
         ]
       },
       hellfire: {
-        id: 'hellfire', name: '디아블로 1 헬파이어', icon: 'diablohellfire.png', icon_key: 'hellfire', color: '#ff4400', maxLv: 5, isEvolved: true,
+        id: 'hellfire', name: '디아블로 1 헬파이어', icon: 'diablohellfire.png', icon_key: 'diablohellfire', color: '#ff4400', maxLv: 5, isEvolved: true,
         desc: '소이탄발사기의 진화형. 거대하고 강력한 불꽃 해골이 적을 모두 관통하며 강력한 연사를 가합니다.',
         recipe: { weapon: 'flamegun', passive: 'spinach' },
         lv: [
@@ -727,7 +716,7 @@
         if (gstate === 'unlock') {
           if (e.code === 'ArrowUp') { unlockSelectedIdx = Math.max(0, unlockSelectedIdx - 1); sfx.play(700, 'sine', 0.03, 0.05); }
           else if (e.code === 'ArrowDown') { unlockSelectedIdx = Math.min(UNLOCK_DEFS.length - 1, unlockSelectedIdx + 1); sfx.play(700, 'sine', 0.03, 0.05); }
-          
+
           // Auto scroll to make selection visible
           const itemH = 60, gap = 10;
           const targetY = unlockSelectedIdx * (itemH + gap);
@@ -769,7 +758,7 @@
       const r = canvas.getBoundingClientRect();
       mouseX = (e.clientX - r.left) * (W / r.width);
       mouseY = (e.clientY - r.top) * (H / r.height);
-      
+
       if (unlockDragObj.active && gstate === 'unlock') {
         const deltaFrames = (mouseY - unlockDragObj.startY) * 8; // Sens multiplier
         unlockScrollY = unlockDragObj.startScroll + deltaFrames;
@@ -779,7 +768,7 @@
         if (unlockScrollY < 0) unlockScrollY = 0;
       }
     });
-    
+
     document.addEventListener('wheel', e => {
       if (gstate === 'unlock') {
         unlockScrollY += Math.sign(e.deltaY) * 60;
@@ -791,18 +780,18 @@
     });
 
     canvas.addEventListener('mousedown', e => {
-        const r = canvas.getBoundingClientRect();
-        const mx = (e.clientX - r.left) * (W / r.width);
-        const my = (e.clientY - r.top) * (H / r.height);
-        if (gstate === 'unlock') {
-            const listX = 100, listY = 80, listW = 1000, listH = 460;
-            const sbX = listX + listW + 20, sbY = listY, sbW = 10, sbH = listH;
-            if (mx >= sbX - 10 && mx <= sbX + sbW + 10 && my >= sbY && my <= sbY + sbH) {
-                unlockDragObj.active = true;
-                unlockDragObj.startY = my;
-                unlockDragObj.startScroll = unlockScrollY;
-            }
+      const r = canvas.getBoundingClientRect();
+      const mx = (e.clientX - r.left) * (W / r.width);
+      const my = (e.clientY - r.top) * (H / r.height);
+      if (gstate === 'unlock') {
+        const listX = 100, listY = 80, listW = 1000, listH = 460;
+        const sbX = listX + listW + 20, sbY = listY, sbW = 10, sbH = listH;
+        if (mx >= sbX - 10 && mx <= sbX + sbW + 10 && my >= sbY && my <= sbY + sbH) {
+          unlockDragObj.active = true;
+          unlockDragObj.startY = my;
+          unlockDragObj.startScroll = unlockScrollY;
         }
+      }
     });
     window.addEventListener('mouseup', () => { unlockDragObj.active = false; });
 
@@ -882,7 +871,7 @@
           }
         }
         // Refund button click
-        const refBtnX = W/2 - 120, refBtnY = 30, refBtnW = 240, refBtnH = 44;
+        const refBtnX = W / 2 - 120, refBtnY = 30, refBtnW = 240, refBtnH = 44;
         if (mx >= refBtnX && mx <= refBtnX + refBtnW && my >= refBtnY && my <= refBtnY + refBtnH) {
           let spent = 0;
           for (const id of UPGRADE_ORDER) {
@@ -954,6 +943,7 @@
         if (!hasWarqueen) {
           addNotif('⚠️ 미식별 거대 함선 징후... 워퀸이 강습합니다!', '#ff00ff');
           spawnEnemy('warqueen');
+          playSoundEffect("raidAlert");
         }
       }
 
@@ -962,12 +952,12 @@
 
       let rate = Math.max(0.15, 1.5 - gtime / 120);
       let baseCnt = Math.floor(3 + gtime / 25);
-      
+
       if (rimworldDlcAcquired) {
-          rate = 0.05;
-          baseCnt = baseCnt * 5;
-          if (Math.random() < 0.02) spawnEnemy('trumbo');
-          if (Math.random() < 0.05) spawnEnemy('megaspider');
+        rate = 0.05;
+        baseCnt = baseCnt * 5;
+        if (Math.random() < 0.02) spawnEnemy('trumbo');
+        if (Math.random() < 0.05) spawnEnemy('megaspider');
       }
 
       if (spawnT >= rate) {
@@ -981,7 +971,7 @@
           type = tbl[0][0];
           for (const [t, w] of tbl) { rv -= w; if (rv <= 0) { type = t; break; } }
         }
-        
+
         const cnt = Math.min(rimworldDlcAcquired ? 300 : 30, baseCnt);
         for (let i = 0; i < cnt; i++)spawnEnemy(type);
       }
@@ -989,9 +979,10 @@
       if (gtime >= riceSpawnT && gstate === 'playing') {
         spawnEnemy('ricemonkey');
         addNotif('⚠️ 우우우우 쌀쌀쌀', '#ffff00');
+        playSoundEffect("raidAlert");
         riceSpawnT = gtime + rand(60, 240); // 1~4분 뒤 재생성
       }
-      
+
       if (gtime >= candleSpawnT && gstate === 'playing') {
         spawnEnemy('candle');
         candleSpawnT = gtime + rand(10, 20); // 10~20초마다 촛대 재생성
@@ -1004,6 +995,7 @@
           addNotif('⚠️ 경고: 포위망이 형성되고 엘리트 개체가 출현합니다!', '#ff0000');
           sfx.shoot();
         }
+        playSoundEffect("raidAlert");
       }
     }
 
@@ -1088,7 +1080,7 @@
       }
       if (def.id === 'lightning' || def.id === 'electrician') {
         const isEvo = def.id === 'electrician';
-        const count = (s.cnt || 1) + player.projAdd; 
+        const count = (s.cnt || 1) + player.projAdd;
         for (let i = 0; i < count; i++) {
           const tgt = randomEnemy(player.x, player.y, (s.rng || 550) * player.areaMult);
           if (tgt) {
@@ -1121,7 +1113,7 @@
             const isBackLayer = currentIdx >= frontCount;
             const currentGrpSize = isBackLayer ? (totalCount - frontCount) : frontCount;
             const currentGrpIdx = isBackLayer ? (currentIdx - frontCount) : currentIdx;
-            
+
             a = ba;
             // 앞뒤로 배치: 뒤쪽 레이어는 60px 뒤에서 시작
             const depthOffset = isBackLayer ? -60 : 0;
@@ -1133,7 +1125,7 @@
             px += Math.cos(perpA) * offsetDist;
             py += Math.sin(perpA) * offsetDist;
           } else {
-             a = ba + (currentIdx - (totalCount - 1) / 2) * (s.spread || 0.15);
+            a = ba + (currentIdx - (totalCount - 1) / 2) * (s.spread || 0.15);
           }
         }
         projectiles.push({
@@ -1164,10 +1156,10 @@
               const finalDmg = (s.dmg + (player.danzoBonus || 0)) * player.dmgMult;
               // 범위를 줄여 약간 좁게 적용
               for (const e of enemies) {
-                 if (!e.dead && Math.abs(e.x - player.x) < W/2 - 100 && Math.abs(e.y - player.y) < H/2 - 100) {
-                     e.rimworldFrozen = true;
-                     hurtEnemy(e, finalDmg);
-                 }
+                if (!e.dead && Math.abs(e.x - player.x) < W / 2 - 100 && Math.abs(e.y - player.y) < H / 2 - 100) {
+                  e.rimworldFrozen = true;
+                  hurtEnemy(e, finalDmg);
+                }
               }
             }
             continue;
@@ -1222,11 +1214,11 @@
           }
 
           w.timer -= dt;
-          if (w.timer <= 0) { 
-            w.timer = s.cd * player.cdMult; 
+          if (w.timer <= 0) {
+            w.timer = s.cd * player.cdMult;
             if (w.timer < 0.1) w.timer = 0.1;
             currentWeaponId = w.id;
-            
+
             if (w.id === 'hellfire') {
               w.burstLeft = s.cnt + player.projAdd;
               w.burstNext = 0;
@@ -1234,7 +1226,7 @@
               if (tgt) w.burstAngle = Math.atan2(tgt.y - player.y, tgt.x - player.x);
               else w.burstAngle = (player.facing === 'right' ? 0 : Math.PI);
             } else {
-              fireWeapon(w, def); 
+              fireWeapon(w, def);
             }
           }
         }
@@ -1245,12 +1237,12 @@
     function hurtEnemy(e, dmg) {
       e.hp -= dmg; e.flash = 0.12;
       if (currentWeaponId) weaponDmgLog[currentWeaponId] = (weaponDmgLog[currentWeaponId] || 0) + dmg;
-      
+
       const isDlc = currentWeaponId === 'rimworlddlc';
       if (!isDlc || Math.random() < 0.1) {
-          addFT(e.x, e.y - 20, Math.round(dmg), '#ffff44');
-          const pCount = isDlc ? 1 : 5;
-          for (let i = 0; i < pCount; i++)addPart(e.x, e.y, { vx: rand(-140, 140), vy: rand(-180, 40), life: rand(0.2, 0.5), color: '#cc2200', sz: rand(3, 7) });
+        addFT(e.x, e.y - 20, Math.round(dmg), '#ffff44');
+        const pCount = isDlc ? 1 : 5;
+        for (let i = 0; i < pCount; i++)addPart(e.x, e.y, { vx: rand(-140, 140), vy: rand(-180, 40), life: rand(0.2, 0.5), color: '#cc2200', sz: rand(3, 7) });
       }
       if (e.hp <= 0) killEnemy(e);
     }
@@ -1261,7 +1253,7 @@
       localStorage.setItem('rimworld_gamestats', JSON.stringify(gameStats));
 
       sfx.death();
-      
+
       // Danzo Heart Drop
       const hasDanzo = player.weapons.find(w => w.id === 'danzo');
       if (hasDanzo && Math.random() < 0.3) {
@@ -1308,11 +1300,11 @@
 
       // 반격 대미지
       if (player.counterDmg > 0) {
-          enemies.forEach(e => {
-              if (!e.dead && Math.hypot(e.x - player.x, e.y - player.y) < 150) {
-                  hurtEnemy(e, player.counterDmg * 100); 
-              }
-          });
+        enemies.forEach(e => {
+          if (!e.dead && Math.hypot(e.x - player.x, e.y - player.y) < 150) {
+            hurtEnemy(e, player.counterDmg * 100);
+          }
+        });
       }
 
       // 피격 효과음 (1초 쿨타임)
@@ -1398,8 +1390,10 @@
         const alreadyOwned = player.weapons.find(w => w.id === evo.result);
         if (hasWeapon && hasPassive && !alreadyOwned) {
           const rDef = WDEFS[evo.result];
-          pool.unshift({ type: 'evolution', id: evo.result, baseWeapon: evo.weapon,
-            name: rDef.name, desc: rDef.desc, icon_key: rDef.icon_key, color: rDef.color });
+          pool.unshift({
+            type: 'evolution', id: evo.result, baseWeapon: evo.weapon,
+            name: rDef.name, desc: rDef.desc, icon_key: rDef.icon_key, color: rDef.color
+          });
         }
       }
 
@@ -1420,16 +1414,16 @@
         weaponDmgLog[opt.id] = 0;
         // Play acquisition sound
         if (opt.id === 'guilty') {
-            try { sfxGuilty.currentTime = 0; sfxGuilty.play(); } catch(e) {}
+          try { sfxGuilty.currentTime = 0; sfxGuilty.play(); } catch (e) { }
         }
         addNotif('⚡ 조합 완료: ' + opt.name + '!', '#ff2200');
         if (!discovered.includes(opt.id)) { discovered.push(opt.id); localStorage.setItem('rimworld_discovered', JSON.stringify(discovered)); }
-        
+
         // Character Unlocks via acquiring signature weapons
         if (opt.id === 'knife' && !unlockedChars.includes('tynan')) {
-           unlockedChars.push('tynan');
-           localStorage.setItem('rimworld_unlockedchars', JSON.stringify(unlockedChars));
-           addNotif('⭐ 새 캐릭터 해금: 타이난!', '#00ffcc');
+          unlockedChars.push('tynan');
+          localStorage.setItem('rimworld_unlockedchars', JSON.stringify(unlockedChars));
+          addNotif('⭐ 새 캐릭터 해금: 타이난!', '#00ffcc');
         }
         if (opt.id === 'spear' && !unlockedChars.includes('insect')) {
           unlockedChars.push('insect');
@@ -1438,17 +1432,17 @@
         }
 
         if (opt.id === 'pazizik' && !player.pazizikAcquired) {
-            try { sfxPazizik.currentTime = 0; sfxPazizik.play(); } catch(e) {}
-            player.pazizikAcquired = true;
+          try { sfxPazizik.currentTime = 0; sfxPazizik.play(); } catch (e) { }
+          player.pazizikAcquired = true;
         }
         if (opt.id === 'rimworlddlc' && !rimworldDlcAcquired) {
-            rimworldDlcAcquired = true;
-            ryoikiUIState = 'dlc';
-            ryoikiUITimer = 7.5;
-            freezeTimer = 10.5;
-            playerFreezeTimer = 10.5;
-            warqueenSpawnTimer = 60.0;
-            playBGM('ryoiki');
+          rimworldDlcAcquired = true;
+          ryoikiUIState = 'dlc';
+          ryoikiUITimer = 7.5;
+          freezeTimer = 10.5;
+          playerFreezeTimer = 10.5;
+          warqueenSpawnTimer = 60.0;
+          playBGM('ryoiki');
         }
       } else if (opt.type === 'weapon') {
         const ex = player.weapons.find(w => w.id === opt.id);
@@ -1474,7 +1468,7 @@
         player.moveMult = 1.0;
         player.magnet = 100;
         player.regen = (player.char === 'gutter' ? 1.0 : 0);
-        
+
         for (const pid in player.passives) {
           const lv = player.passives[pid];
           if (pid === 'spinach') player.dmgMult += lv * 0.1;
@@ -1522,16 +1516,16 @@
       if (gstate !== 'chestopen') return;
 
       if (chestState === 'animating' || chestState === 'done') {
-          if (chestGoldCurrent < chestGoldTarget) {
-              // 12초 동안 골고루 차오르도록 속도 상향 (전체 타겟 기준 약 7-8초에 완료되게)
-              chestGoldCurrent += dt * 40;
-              if (chestGoldCurrent > chestGoldTarget) chestGoldCurrent = chestGoldTarget;
-          }
+        if (chestGoldCurrent < chestGoldTarget) {
+          // 12초 동안 골고루 차오르도록 속도 상향 (전체 타겟 기준 약 7-8초에 완료되게)
+          chestGoldCurrent += dt * 40;
+          if (chestGoldCurrent > chestGoldTarget) chestGoldCurrent = chestGoldTarget;
+        }
       }
 
       if (chestState === 'animating') {
         if (!chestAnim) return;
-        const img = imgs.chestanimation;
+        const img = imgs.chestanimation_opt;
         if (img && img.complete && img.naturalWidth > 0) {
           if (!chestAnim.frameCount) chestAnim.frameCount = 275;
           chestAnim.timer += dt;
@@ -1552,7 +1546,7 @@
       if (gstate === 'chestopen') { updateChestAnim(); return; }
       if (gstate !== 'playing') return;
       gtime += dt; player.frame += dt;
-      
+
       checkUnlocks();
 
       if (ryoikiUITimer > 0) {
@@ -1578,9 +1572,10 @@
 
       // Dynamic BGM management
       const isRyoikiPlaying = currentTrackName === 'ryoiki' && bgmTracks['ryoiki'] && !bgmTracks['ryoiki'].ended;
-      
+
       if (!isRyoikiPlaying && !ryoikiEndedEventsTriggered) {
-        if (gtime < 120) playBGM('peace');
+        if (gtime < 5) playBGM('start');
+        else if (gtime < 120) playBGM('peace');
         else if (gtime < 240) playBGM('raid1');
         else if (gtime < 360) playBGM('raid2');
         else if (gtime < 540) playBGM('raid3'); // 9 mins = 540s
@@ -1616,15 +1611,15 @@
 
       let dx = 0, dy = 0;
       if (playerFreezeTimer <= 0) {
-          if (keys['KeyW'] || keys['ArrowUp']) dy = -1;
-          if (keys['KeyS'] || keys['ArrowDown']) dy = 1;
-          if (keys['KeyA'] || keys['ArrowLeft']) { dx = -1; player.facing = 'left'; }
-          if (keys['KeyD'] || keys['ArrowRight']) { dx = 1; player.facing = 'right'; }
+        if (keys['KeyW'] || keys['ArrowUp']) dy = -1;
+        if (keys['KeyS'] || keys['ArrowDown']) dy = 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) { dx = -1; player.facing = 'left'; }
+        if (keys['KeyD'] || keys['ArrowRight']) { dx = 1; player.facing = 'right'; }
       }
       const m = Math.hypot(dx, dy); player.moving = m > 0;
-      if (m > 0) { 
+      if (m > 0) {
         player.lastDirAngle = Math.atan2(dy, dx);
-        dx /= m; dy /= m; 
+        dx /= m; dy /= m;
       }
       const actualSpd = player.spd * player.moveMult;
       player.x += dx * actualSpd * dt; player.y += dy * actualSpd * dt;
@@ -1705,11 +1700,11 @@
           const sx = e.x - o.x, sy = e.y - o.y;
           if (Math.abs(sx) > 28 || Math.abs(sy) > 28) continue; // Fast check
           const sd = Math.hypot(sx, sy);
-          if (sd < 28 && sd > 0) { 
-            const px = (sx / sd) * 22 * dt; 
+          if (sd < 28 && sd > 0) {
+            const px = (sx / sd) * 22 * dt;
             const py = (sy / sd) * 22 * dt;
-            e.x += px; e.y += py; 
-            o.x -= px; o.y -= py; 
+            e.x += px; e.y += py;
+            o.x -= px; o.y -= py;
           }
         }
       }
@@ -1753,8 +1748,8 @@
         const it = items[i]; it.life -= dt;
         if (Math.hypot(player.x - it.x, player.y - it.y) < 35) {
           if (['cheese', 'magnet', 'powerbeam', 'bangjong', 'danzo_heart'].includes(it.type)) {
-            if (it.type === 'magnet') { 
-              for (const g of gems) g.magnetized = true; 
+            if (it.type === 'magnet') {
+              for (const g of gems) g.magnetized = true;
             } else if (it.type === 'cheese') {
               player.hp = Math.min(player.maxHp, player.hp + 30);
               gameStats.cheese++;
@@ -1765,9 +1760,9 @@
               for (const e of enemies) {
                 if (!e.dead && !e.boss && !e.isCandle && e.type !== 'warqueen') {
                   const s = toS(e.x, e.y);
-                  if (s.x > -100 && s.x < W+100 && s.y > -100 && s.y < H+100) { 
-                    vfx.push({ type: 'mortar_fire', x: e.x, y: e.y, r: 50, life: 0.5, maxL: 0.5, dmg:0 }); 
-                    killEnemy(e); 
+                  if (s.x > -100 && s.x < W + 100 && s.y > -100 && s.y < H + 100) {
+                    vfx.push({ type: 'mortar_fire', x: e.x, y: e.y, r: 50, life: 0.5, maxL: 0.5, dmg: 0 });
+                    killEnemy(e);
                   }
                 }
               }
@@ -1781,8 +1776,8 @@
             let did = it.type;
             if (did === 'magnet') did = 'magnet_col';
             if (COLLECTION_ITEMS.some(c => c.id === did) && !discovered.includes(did)) {
-               discovered.push(did);
-               localStorage.setItem('rimworld_discovered', JSON.stringify(discovered));
+              discovered.push(did);
+              localStorage.setItem('rimworld_discovered', JSON.stringify(discovered));
             }
           }
           if (it.type === 'gold') { sessionGold += 50; sfx.levelup(); addNotif('+50 금화!', '#ffd700'); }
@@ -1911,13 +1906,13 @@
       ctx.restore();
     }
     function drawScarab(x, y, hp, mhp, fr) { drawImgSprite(imgs.scarab, x, y, 48, 40, hp, mhp, 28, fr, false); }
-    function drawScyther(x, y, hp, mhp, fr) { drawImgSprite(imgs.scyther, x, y, 58, 64, hp, mhp, 42, fr, false); }
-    function drawSpider(x, y, hp, mhp, fr) { drawImgSprite(imgs.spider, x, y, 68, 58, hp, mhp, 52, fr, true); }
-    function drawCentipede(x, y, hp, mhp, fr) { drawImgSprite(imgs.centip, x, y, 96, 72, hp, mhp, 64, fr, true); }
+    function drawScyther(x, y, hp, mhp, fr) { drawImgSprite(imgs.lancer, x, y, 58, 64, hp, mhp, 42, fr, false); }
+    function drawSpider(x, y, hp, mhp, fr) { drawImgSprite(imgs.megaspider, x, y, 68, 58, hp, mhp, 52, fr, true); }
+    function drawCentipede(x, y, hp, mhp, fr) { drawImgSprite(imgs.centipede, x, y, 96, 72, hp, mhp, 64, fr, true); }
 
     // ─── Ground ───────────────────────────────────────────
     function drawGround() {
-      let bg = imgs.bg;
+      let bg = imgs.coolbank;
       if (rimworldDlcAcquired && imgs.infiniterimworld && imgs.infiniterimworld.complete && imgs.infiniterimworld.naturalWidth > 0) {
         bg = imgs.infiniterimworld;
       }
@@ -1988,7 +1983,7 @@
       const bx = W / 2 - barW / 2, by = H - 130;
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.65)'; rr(bx, by, barW, 120, 8); ctx.fill();
       ctx.strokeStyle = '#4a6090'; ctx.lineWidth = 1; ctx.stroke();
-      
+
       // First Row: Passives
       const pids = Object.keys(player.passives);
       for (let i = 0; i < slotSize; i++) {
@@ -2190,7 +2185,7 @@
         ctx.fillText('열 기', W / 2, by + 32);
 
       } else if (chestState === 'animating') {
-        const img = imgs.chestanimation;
+        const img = imgs.chestanimation_opt;
         if (img && img.complete && img.naturalWidth > 0 && chestAnim) {
           const cols = 16;
           const fw = 256; const fh = 256;
@@ -2271,7 +2266,7 @@
       ctx.fillStyle = '#333'; rr(W / 2 - 150, H / 2 + 100, 300, 20, 10); ctx.fill();
       ctx.fillStyle = '#00ff88'; rr(W / 2 - 150, H / 2 + 100, 300 * sfxVol, 20, 10); ctx.fill();
 
-      const btnImg = imgs.btn_exit;
+      const btnImg = imgs.exitbutton;
       if (btnImg && btnImg.complete) {
         ctx.drawImage(btnImg, W / 2 - 60, H / 2 + 160, 120, 75);
         ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Courier New'; ctx.fillText('타이틀로', W / 2, H / 2 + 255);
@@ -2431,7 +2426,7 @@
       icy = ry;
       const consumables = [
         { id: 'cheese', img: 'cheese', name: '치즈' },
-        { id: 'magnet', img: 'magnet_icon', name: '자석' },
+        { id: 'magnet', img: 'magnet', name: '자석' },
         { id: 'powerbeam', img: 'powerbeam', name: '궤도폭격' },
         { id: 'bangjong', img: 'bangjong', name: '방송종료' }
       ];
@@ -2471,7 +2466,7 @@
 
     // ─── Menu ────────────────────────────────────────────
     function drawMenu() {
-      if (imgs.title && imgs.title.complete) ctx.drawImage(imgs.title, 0, 0, W, H);
+      if (imgs.titlescreen && imgs.titlescreen.complete) ctx.drawImage(imgs.titlescreen, 0, 0, W, H);
       else { ctx.fillStyle = '#08080f'; ctx.fillRect(0, 0, W, H); }
       const t = performance.now() / 1000;
       ctx.save(); ctx.textAlign = 'center';
@@ -2479,31 +2474,31 @@
 
       // Top Bar (Gold, Exit, Options)
       const tx = W / 2, ty = 40;
-      if (imgs.btn_exit && imgs.btn_exit.complete) ctx.drawImage(imgs.btn_exit, tx - 210, ty - 25, 80, 50);
-      if (imgs.gold_bg && imgs.gold_bg.complete) {
-        ctx.drawImage(imgs.gold_bg, tx - 120, ty - 25, 240, 50);
+      if (imgs.exitbutton && imgs.exitbutton.complete) ctx.drawImage(imgs.exitbutton, tx - 210, ty - 25, 80, 50);
+      if (imgs.goldscreen && imgs.goldscreen.complete) {
+        ctx.drawImage(imgs.goldscreen, tx - 120, ty - 25, 240, 50);
         ctx.fillStyle = '#ffd700'; ctx.font = 'bold 16px Courier New'; ctx.textAlign = 'center';
         ctx.fillText(`${gold} GOLD`, tx, ty + 5);
       }
-      if (imgs.btn_option && imgs.btn_option.complete) ctx.drawImage(imgs.btn_option, tx + 130, ty - 25, 80, 50);
+      if (imgs.optionbutton && imgs.optionbutton.complete) ctx.drawImage(imgs.optionbutton, tx + 130, ty - 25, 80, 50);
 
       ctx.textAlign = 'center';
       menuItems.forEach((text, i) => {
         const y = H - 160 + i * 42;
         const isSel = i === menuIdx;
-        const btnImg = [imgs.btn_start, imgs.btn_strong, imgs.btn_collect, imgs.btn_unlock][i];
+        const btnImg = [imgs.startbutton, imgs.strongbutton, imgs.collectbutton, imgs.unlock][i];
         if (btnImg && btnImg.complete) {
           ctx.globalAlpha = isSel ? 1 : 0.7;
           ctx.drawImage(btnImg, W / 2 - 90, y - 18, 180, 36);
           ctx.globalAlpha = 1;
         } else { ctx.fillStyle = isSel ? '#fff' : '#999'; ctx.fillText(text, W / 2, y); }
 
-        if (isSel && imgs.cursor && imgs.cursor.complete) {
+        if (isSel && imgs.titlecursor && imgs.titlecursor.complete) {
           const tw = 110;
           const ox = 30 + Math.sin(t * 10) * 5;
-          ctx.drawImage(imgs.cursor, W / 2 - tw - ox - 15, y - 18, 30, 30);
+          ctx.drawImage(imgs.titlecursor, W / 2 - tw - ox - 15, y - 18, 30, 30);
           ctx.save(); ctx.translate(W / 2 + tw + ox + 15, y - 18); ctx.scale(-1, 1);
-          ctx.drawImage(imgs.cursor, -15, 0, 30, 30); ctx.restore();
+          ctx.drawImage(imgs.titlecursor, -15, 0, 30, 30); ctx.restore();
         }
       });
       ctx.restore();
@@ -2521,33 +2516,33 @@
         const selected = charIdx === i;
         const unlocked = unlockedChars.includes(c.id);
         const x = W / 2 + (i === 0 ? -300 : (i === 1 ? 0 : 300)), y = H / 2 - 50;
-        
+
         ctx.save();
         if (!unlocked) ctx.globalAlpha = 0.5;
-        
+
         ctx.fillStyle = selected ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.3)';
         rr(x - 130, y - 100, 260, 420, 15); ctx.fill();
         ctx.strokeStyle = selected ? '#ffd700' : (unlocked ? '#444' : '#222'); ctx.lineWidth = selected ? 4 : 2; ctx.stroke();
-        
-        if (unlocked) {
-           const img = imgs[c.img];
-           if (img && img.complete) ctx.drawImage(img, x - 50, y - 70, 100, 100);
-           ctx.fillStyle = c.color; ctx.font = c.font; ctx.fillText(c.name, x, y + 60);
-        } else {
-           ctx.fillStyle = '#666'; ctx.font = 'bold 24px Courier New';
-           ctx.fillText('LOCKED', x, y - 20);
-           
-           // Draw required weapon icon
-           const reqKey = c.id === 'tynan' ? 'TynanBook' : 'spear';
-           const reqIcon = imgs[reqKey];
-           if (reqIcon && reqIcon.complete) {
-               ctx.drawImage(reqIcon, x - 30, y + 10, 60, 60);
-           }
 
-           ctx.fillStyle = '#999';
-           ctx.font = '14px Courier New';
-           const cond = c.id === 'tynan' ? '게임 기획의 정석 획득 시 해금' : '투창 획득 시 해금';
-           ctx.fillText(cond, x, y + 90);
+        if (unlocked) {
+          const img = imgs[c.img];
+          if (img && img.complete) ctx.drawImage(img, x - 50, y - 70, 100, 100);
+          ctx.fillStyle = c.color; ctx.font = c.font; ctx.fillText(c.name, x, y + 60);
+        } else {
+          ctx.fillStyle = '#666'; ctx.font = 'bold 24px Courier New';
+          ctx.fillText('LOCKED', x, y - 20);
+
+          // Draw required weapon icon
+          const reqKey = c.id === 'tynan' ? 'TynanBook' : 'spear';
+          const reqIcon = imgs[reqKey];
+          if (reqIcon && reqIcon.complete) {
+            ctx.drawImage(reqIcon, x - 30, y + 10, 60, 60);
+          }
+
+          ctx.fillStyle = '#999';
+          ctx.font = '14px Courier New';
+          const cond = c.id === 'tynan' ? '게임 기획의 정석 획득 시 해금' : '투창 획득 시 해금';
+          ctx.fillText(cond, x, y + 90);
         }
         ctx.restore();
       });
@@ -2575,7 +2570,7 @@
       ctx.fillText(`${gold}`, W / 2 + 490, panY + 34);
 
       // Refund button
-      const refBtnX = W/2 - 120, refBtnY = panY + 55, refBtnW = 240, refBtnH = 30;
+      const refBtnX = W / 2 - 120, refBtnY = panY + 55, refBtnW = 240, refBtnH = 30;
       ctx.fillStyle = '#2255aa'; rr(refBtnX, refBtnY, refBtnW, refBtnH, 8); ctx.fill();
       ctx.strokeStyle = '#88aaff'; ctx.lineWidth = 1.5; rr(refBtnX, refBtnY, refBtnW, refBtnH, 8); ctx.stroke();
       ctx.fillStyle = '#ddeeff'; ctx.font = 'bold 13px Courier New'; ctx.textAlign = 'center';
@@ -2603,22 +2598,22 @@
         rr(cx, cy, cw, ch, 8); ctx.stroke();
 
         // Inner icon bg
-        ctx.fillStyle = '#111828'; rr(cx + cw/2 - 30, cy + 24, 60, 60, 6); ctx.fill();
+        ctx.fillStyle = '#111828'; rr(cx + cw / 2 - 30, cy + 24, 60, 60, 6); ctx.fill();
         ctx.strokeStyle = isSel ? '#ffd700' : '#3a4a6a'; ctx.lineWidth = 1.5;
-        rr(cx + cw/2 - 30, cy + 24, 60, 60, 6); ctx.stroke();
+        rr(cx + cw / 2 - 30, cy + 24, 60, 60, 6); ctx.stroke();
 
         // Icon
-        const icon = imgs[pid];
-        if (icon && icon.complete) ctx.drawImage(icon, cx + cw/2 - 26, cy + 28, 52, 52);
+        const icon = imgs[pdef.icon_key];
+        if (icon && icon.complete) ctx.drawImage(icon, cx + cw / 2 - 26, cy + 28, 52, 52);
 
         // Name
         ctx.fillStyle = '#ccd8ff'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'center';
-        ctx.fillText(pdef.name, cx + cw/2, cy + 16);
+        ctx.fillText(pdef.name, cx + cw / 2, cy + 16);
 
         // Checkboxes (5 boxes)
         const boxSz = 18, boxGap = 4;
         const totalBW = udef.maxRank * (boxSz + boxGap) - boxGap;
-        const bsx = cx + cw/2 - totalBW/2;
+        const bsx = cx + cw / 2 - totalBW / 2;
         const bsy = cy + ch - 28;
         for (let r = 0; r < udef.maxRank; r++) {
           const bx = bsx + r * (boxSz + boxGap);
@@ -2649,27 +2644,27 @@
       const cost = (srank + 1) * 100;
 
       // Icon in bottom panel
-      const sIcon = imgs[selId];
-      ctx.fillStyle = '#1a2240'; rr(bpx + 10, bpy + (bph-58)/2, 58, 58, 6); ctx.fill();
-      if (sIcon && sIcon.complete) ctx.drawImage(sIcon, bpx + 14, bpy + (bph-50)/2, 50, 50);
+      const sIcon = imgs[spdef.icon_key];
+      ctx.fillStyle = '#1a2240'; rr(bpx + 10, bpy + (bph - 58) / 2, 58, 58, 6); ctx.fill();
+      if (sIcon && sIcon.complete) ctx.drawImage(sIcon, bpx + 14, bpy + (bph - 50) / 2, 50, 50);
 
       // Name + desc
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffd700'; ctx.font = 'bold 15px Courier New';
-      ctx.fillText(spdef.name, bpx + 80, bpy + bph/2 - 10);
+      ctx.fillText(spdef.name, bpx + 80, bpy + bph / 2 - 10);
       ctx.fillStyle = '#99bbdd'; ctx.font = '12px Courier New';
-      ctx.fillText(sudef.desc, bpx + 80, bpy + bph/2 + 12);
+      ctx.fillText(sudef.desc, bpx + 80, bpy + bph / 2 + 12);
 
       // Cost (top right of bottom panel)
       if (!maxed) {
         const costX = bpx + bpw - 230;
-        if (gImg && gImg.complete) ctx.drawImage(gImg, costX, bpy + bph/2 - 16, 20, 20);
+        if (gImg && gImg.complete) ctx.drawImage(gImg, costX, bpy + bph / 2 - 16, 20, 20);
         ctx.fillStyle = gold >= cost ? '#ffd700' : '#ff4444';
         ctx.font = 'bold 20px Courier New'; ctx.textAlign = 'left';
-        ctx.fillText(cost, costX + 26, bpy + bph/2 + 2);
+        ctx.fillText(cost, costX + 26, bpy + bph / 2 + 2);
       } else {
         ctx.fillStyle = '#44ff88'; ctx.font = 'bold 13px Courier New'; ctx.textAlign = 'left';
-        ctx.fillText('✓ 최대 강화!', bpx + bpw - 230, bpy + bph/2 + 2);
+        ctx.fillText('✓ 최대 강화!', bpx + bpw - 230, bpy + bph / 2 + 2);
       }
 
       // Purchase button
@@ -2686,7 +2681,7 @@
           ctx.fillStyle = gold >= cost ? '#228833' : '#443333';
           rr(purchBtnX, purchBtnY, btnW2, btnH2, 8); ctx.fill();
           ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Courier New'; ctx.textAlign = 'center';
-          ctx.fillText('구입', purchBtnX + btnW2/2, purchBtnY + 32);
+          ctx.fillText('구입', purchBtnX + btnW2 / 2, purchBtnY + 32);
         }
       }
 
@@ -2737,7 +2732,7 @@
         } else {
           const dk = imgs.dontknow;
           if (dk && dk.complete) ctx.drawImage(dk, iconX + 3, iconY + 3, 50, 50);
-          else { ctx.fillStyle = '#555'; ctx.font = 'bold 22px Courier New'; ctx.textAlign = 'center'; ctx.fillText('?', cx + cw/2, iconY + 36); }
+          else { ctx.fillStyle = '#555'; ctx.font = 'bold 22px Courier New'; ctx.textAlign = 'center'; ctx.fillText('?', cx + cw / 2, iconY + 36); }
         }
 
         ctx.textAlign = 'center';
@@ -2796,21 +2791,21 @@
       ctx.fillText('[ESC] 뒤로', W - 25, H - 5);
       ctx.restore();
     }
-    
+
     function drawUnlockPage() {
       ctx.fillStyle = 'rgba(25,30,55,1.0)'; ctx.fillRect(0, 0, W, H);
       ctx.save();
-      
+
       const unlockedCount = unlockedAchievements.length;
       const totalCount = UNLOCK_DEFS.length;
-      
+
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff'; ctx.font = 'bold 36px monospace';
       ctx.fillText(`잠금 해제됨:  ${unlockedCount} / ${totalCount}`, W / 2, 50);
 
       const listX = 140, listY = 80, listW = 1000, listH = 460;
       const itemH = 60, gap = 10;
-      
+
       // Calculate scroll limits
       const maxScroll = Math.max(0, UNLOCK_DEFS.length * (itemH + gap) - listH);
       if (unlockScrollY > maxScroll) unlockScrollY = maxScroll;
@@ -2823,15 +2818,15 @@
       // Clip list area
       ctx.save();
       ctx.beginPath(); ctx.rect(listX, listY, listW, listH); ctx.clip();
-      
+
       for (let i = 0; i < UNLOCK_DEFS.length; i++) {
         const item = UNLOCK_DEFS[i];
         const isUnlocked = unlockedAchievements.includes(item.id);
         const isSel = (unlockSelectedIdx === i);
-        
+
         const y = listY + i * (itemH + gap) - unlockScrollY;
         if (y < listY - itemH || y > listY + listH) continue; // Skip rendering off-screen
-        
+
         // Background
         ctx.fillStyle = isSel ? 'rgba(255,255,255,0.1)' : 'transparent';
         ctx.fillRect(listX, y, listW, itemH);
@@ -2862,12 +2857,12 @@
         if (item.reward === 'rimworlddlc') rwIcon = imgs.rimworlddlc;
         else if (item.reward === 'hyper_mode') rwIcon = imgs.hypermode;
         else {
-            const rwDef = WDEFS[item.reward] || PDEFS[item.reward];
-            if (rwDef) rwIcon = imgs[rwDef.icon_key];
+          const rwDef = WDEFS[item.reward] || PDEFS[item.reward];
+          if (rwDef) rwIcon = imgs[rwDef.icon_key];
         }
 
         if (rwIcon && rwIcon.complete) {
-            ctx.drawImage(rwIcon, listX + listW - 60, y + 10, 40, 40);
+          ctx.drawImage(rwIcon, listX + listW - 60, y + 10, 40, 40);
         }
       }
       ctx.restore(); // end clip
@@ -2882,7 +2877,7 @@
       // Detail Panel
       const selItem = UNLOCK_DEFS[unlockSelectedIdx];
       const isSelUnlocked = selItem ? unlockedAchievements.includes(selItem.id) : false;
-      
+
       const detX = listX, detY = listY + listH + 20, detW = listW + 30, detH = 140;
       ctx.fillStyle = isSelUnlocked ? '#5e5140' : '#332b21';
       ctx.fillRect(detX, detY, detW, detH);
@@ -2899,15 +2894,15 @@
         const iconBX = detX + 40, iconBY = detY + 30, iconBS = 80;
         ctx.fillStyle = '#000'; ctx.fillRect(iconBX, iconBY, iconBS, iconBS);
         ctx.strokeStyle = '#d79b29'; ctx.lineWidth = 2; ctx.strokeRect(iconBX, iconBY, iconBS, iconBS);
-        
+
         let rwIcon;
         if (selItem.reward === 'rimworlddlc') rwIcon = imgs.rimworlddlc;
         else if (selItem.reward === 'hyper_mode') rwIcon = imgs.hypermode;
         else {
-            const rwDef = WDEFS[selItem.reward] || PDEFS[selItem.reward];
-            if (rwDef) rwIcon = imgs[rwDef.icon_key];
+          const rwDef = WDEFS[selItem.reward] || PDEFS[selItem.reward];
+          if (rwDef) rwIcon = imgs[rwDef.icon_key];
         }
-        
+
         if (rwIcon && rwIcon.complete) {
           ctx.drawImage(rwIcon, iconBX + 5, iconBY + 5, 70, 70);
         }
@@ -2947,7 +2942,7 @@
       ctx.fillStyle = '#ccaa88'; ctx.font = '24px Courier New';
       ctx.fillText(`최종 레벨: ${player.lv}`, W / 2, 330); ctx.fillText(`획득 XP: ${totalXP}`, W / 2, 370);
 
-      const btnImg = imgs.btn_exit;
+      const btnImg = imgs.exitbutton;
       if (btnImg && btnImg.complete) {
         ctx.drawImage(btnImg, W / 2 - 60, 420, 120, 75);
         ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Courier New'; ctx.fillText('타이틀로', W / 2, 515);
@@ -3009,20 +3004,20 @@
           if (gstate === 'playing') drawHUD();
           else if (gstate === 'levelup') drawLevelup();
           else if (gstate === 'paused') drawOptions();
-          
+
           if (ryoikiUIState === 'dlc') {
-            if (imgs.rimworldblack && imgs.rimworldblack.complete && imgs.rimworldblack.naturalWidth > 0) {
-                ctx.drawImage(imgs.rimworldblack, 0, 0, W, H);
+            if (imgs.RIMWORLDBLACK && imgs.RIMWORLDBLACK.complete && imgs.RIMWORLDBLACK.naturalWidth > 0) {
+              ctx.drawImage(imgs.RIMWORLDBLACK, 0, 0, W, H);
             } else {
-                ctx.fillStyle = '#000';
-                ctx.fillRect(0, 0, W, H);
+              ctx.fillStyle = '#000';
+              ctx.fillRect(0, 0, W, H);
             }
           } else if (ryoikiUIState === 'domain') {
-            if (imgs.ryoiki_tenkai && imgs.ryoiki_tenkai.complete && imgs.ryoiki_tenkai.naturalWidth > 0) {
-                ctx.drawImage(imgs.ryoiki_tenkai, 0, 0, W, H);
+            if (imgs.RyoikiTenkai && imgs.RyoikiTenkai.complete && imgs.RyoikiTenkai.naturalWidth > 0) {
+              ctx.drawImage(imgs.RyoikiTenkai, 0, 0, W, H);
             } else {
-                ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
-                ctx.fillRect(0, 0, W, H);
+              ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
+              ctx.fillRect(0, 0, W, H);
             }
           }
         }
@@ -3032,7 +3027,7 @@
     }
 
     function drawRicemonkey(x, y, hp, mhp, fr) {
-      const img = imgs.ricemonkey;
+      const img = imgs.ricemonkeysheet;
       ctx.save(); ctx.translate(x, y);
       shadow(0, 18, 16, 5);
       const bob = Math.sin((fr || 0) * 6) * 2; ctx.translate(0, bob);
@@ -3157,14 +3152,14 @@
           ctx.fillStyle = '#ff6600'; ctx.beginPath(); ctx.arc(0, 0, p.sz * 0.5 * pMod, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fff';
           // Skull features
-          ctx.beginPath(); ctx.arc(-p.sz*0.15, -p.sz*0.05, p.sz*0.1, 0, Math.PI*2); ctx.fill(); // eye
-          ctx.beginPath(); ctx.arc(p.sz*0.15, -p.sz*0.05, p.sz*0.1, 0, Math.PI*2); ctx.fill(); // eye
+          ctx.beginPath(); ctx.arc(-p.sz * 0.15, -p.sz * 0.05, p.sz * 0.1, 0, Math.PI * 2); ctx.fill(); // eye
+          ctx.beginPath(); ctx.arc(p.sz * 0.15, -p.sz * 0.05, p.sz * 0.1, 0, Math.PI * 2); ctx.fill(); // eye
           ctx.fillStyle = '#ffaa00';
-          ctx.fillRect(-p.sz*0.1, p.sz*0.15, p.sz*0.2, p.sz*0.15); // jaw
+          ctx.fillRect(-p.sz * 0.1, p.sz * 0.15, p.sz * 0.2, p.sz * 0.15); // jaw
           // Outer fire
           ctx.globalAlpha = 0.4;
-          for(let fi=0; fi<3; fi++) {
-             ctx.beginPath(); ctx.arc(rand(-10,10), rand(-10,10), p.sz * (0.6 + fi*0.1), 0, Math.PI*2); ctx.fill();
+          for (let fi = 0; fi < 3; fi++) {
+            ctx.beginPath(); ctx.arc(rand(-10, 10), rand(-10, 10), p.sz * (0.6 + fi * 0.1), 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1.0;
         } else if (p.wid === 'grenade') {
@@ -3229,12 +3224,12 @@
       for (const it of items) {
         const s = toS(it.x, it.y); if (s.x < -20 || s.x > W + 20 || s.y < -20 || s.y > H + 20) continue;
         ctx.save(); ctx.translate(s.x, s.y);
-        
+
         if (['cheese', 'magnet', 'powerbeam', 'bangjong', 'danzo_heart'].includes(it.type)) {
           ctx.shadowBlur = 15; ctx.shadowColor = it.type === 'magnet' ? '#4aafff' : (it.type === 'danzo_heart' ? '#ff3333' : '#fff');
           const pulse = 0.9 + Math.sin(gtime * 10) * 0.1; ctx.scale(pulse, pulse);
           let iName = it.type;
-          if (it.type === 'magnet') iName = imgs['magnet_icon'] && imgs['magnet_icon'].complete ? 'magnet_icon' : (imgs['magnet'] && imgs['magnet'].complete ? 'magnet' : 'magnet');
+          if (it.type === 'magnet') iName = imgs['magnet'] && imgs['magnet'].complete ? 'magnet' : (imgs['magnet'] && imgs['magnet'].complete ? 'magnet' : 'magnet');
           if (it.type === 'danzo_heart') iName = 'redheart';
           if (imgs[iName] && imgs[iName].complete) {
             const sz = it.type === 'danzo_heart' ? 30 : 54;
@@ -3340,7 +3335,7 @@
           ctx.moveTo(curX, curY);
           const segments = 8;
           for (let i = 1; i <= segments; i++) {
-            curX = s.x + (i === segments ? 0 : (v.diag ? lerp(-180, 0, i/segments) + rand(-40, 40) : rand(-40, 40)));
+            curX = s.x + (i === segments ? 0 : (v.diag ? lerp(-180, 0, i / segments) + rand(-40, 40) : rand(-40, 40)));
             curY = (s.y - 700) + (700 / segments) * i;
             ctx.lineTo(curX, curY);
           }

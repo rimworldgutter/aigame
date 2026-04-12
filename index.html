@@ -751,7 +751,6 @@
         }
       }
       gstate = 'playing';
-      addNotif('탈출 포드가 착륙했습니다. 10분간 생존하세요!', '#00ff88');
       currentTrackName = null; // reset for new game
       playBGM('anomaly');
     }
@@ -803,7 +802,7 @@
         if (e.code === 'Enter' || e.code === 'Space') {
           const charIds = ['gutter', 'tynan', 'insect'];
           if (unlockedChars.includes(charIds[charIdx])) {
-            startGame();
+            gstate = 'story';
           } else {
             addNotif('아직 잠겨있는 캐릭터입니다!', '#ff4444');
             sfx.play(150, 'square', 0.1, 0.1);
@@ -983,10 +982,16 @@
 
         const charIds = ['gutter', 'tynan', 'insect'];
         if (unlockedChars.includes(charIds[charIdx])) {
-          startGame();
+          gstate = 'story';
         } else {
           addNotif('아직 잠겨있는 캐릭터입니다!', '#ff4444');
           sfx.play(150, 'square', 0.1, 0.1);
+        }
+      } else if (gstate === 'story') {
+        const btnW = 100, btnH = 50;
+        const btnX = 90, btnY = H - 130;
+        if (mx >= btnX && mx <= btnX + btnW && my >= btnY && my <= btnY + btnH) {
+          startGame();
         }
       } else if (gstate === 'ending') {
         const bw = 240, bh = 80;
@@ -1240,21 +1245,21 @@
          // ── 1분 (60s): 첫 번째 경고 - 트럼보 ──
          if (curS === 60) {
             spawnEnemy('trumbo');
-            addNotif('⚠️ 트럼보가 나타났습니다!', '#ff6600');
+            addNotif('⚠️ 트럼보 광란', '#ff0000');
             sfx.shoot();
          }
          // ── 2분 (120s): 메가스파이더 + 다람쥐 포위 ──
          if (curS === 120) {
             spawnEnemy('megaspider');
             spawnRing('daramg', 20);
-            addNotif('⚠️ 메가스파이더와 다람쥐 포위망!', '#ff4400');
+            addNotif('⚠️ 곤충 습격', '#ff0000');
             sfx.shoot();
          }
          // ── 3분 (180s): 알파트럼보 ──
          if (curS === 180) {
             spawnEnemy('alphatrumbo');
             spawnRing('tribe', 40);
-            addNotif('⚠️ 알파트럼보 출현! 부족민 포위!', '#ff2200');
+            addNotif('⚠️ 트럼보 광란', '#ff0000');
             sfx.shoot();
          }
          // ── 4분 (240s): 하이브퀸 ──
@@ -1268,7 +1273,7 @@
          if (curS === 300) {
             spawnEnemy('centipede');
             spawnRing('yttakin', 20);
-            addNotif('⚠️ 센티피드 출현! 이타킨 포위!', '#ff0000');
+            addNotif('⚠️ 메카노이드 습격', '#ff0000');
             sfx.shoot();
          }
          // ── 6분 (360s): 알파트럼보 + 메가스파이더 연속 ──
@@ -1276,14 +1281,14 @@
             spawnEnemy('alphatrumbo');
             spawnEnemy('megaspider');
             spawnRing('warg', 18);
-            addNotif('⚠️ 알파트럼보 + 메가스파이더 + 와르그 포위!', '#ff0000');
+            addNotif('⚠️ 대규모 습격', '#ff0000');
             sfx.shoot();
          }
          // ── 7분 (420s): 디아볼루스 ──
          if (curS === 420) {
             spawnEnemy('diabolus');
             spawnRing('lancer', 16);
-            addNotif('⚠️ 디아볼루스 강림! 랜서 포위!', '#ff00ff');
+            addNotif('⚠️ 메카노이드 습격', '#ff0000');
             sfx.shoot();
          }
          // ── 7분30초 (450s): 센티피드 2마리 ──
@@ -1291,7 +1296,7 @@
             spawnEnemy('centipede');
             spawnEnemy('centipede');
             spawnRing('boomalope', 20);
-            addNotif('⚠️ 센티피드 2마리! 폭탄사슴 포위!', '#ff00ff');
+            addNotif('⚠️ 메카노이드 습격', '#ff0000');
             sfx.shoot();
          }
          // ── 8분 (480s): 지옥의 시작 - 몬스터 홍수 ──
@@ -1300,7 +1305,7 @@
             spawnEnemy('diabolus');
             spawnRing('lancer', 24);
             spawnRing('warg', 20);
-            addNotif('⚠️ ⚠️ 지옥의 서막... 몬스터 대군이 몰려옵니다!', '#ff00ff');
+            addNotif('⚠️ ⚠️ 지옥의 서막', '#ff0000');
             sfx.shoot();
          }
          // ── 8분30초 (510s): 센티피드 3마리 ──
@@ -1308,7 +1313,7 @@
             spawnEnemy('centipede');
             spawnEnemy('centipede');
             spawnEnemy('centipede');
-            addNotif('⚠️ 센티피드 3마리! 견뎌내십시오!', '#ff00ff');
+            addNotif('⚠️ 메카노이드 습격', '#ff0000');
             sfx.shoot();
          }
          // ── 9분 (540s): 디아볼루스 2마리 + 하이브퀸 ──
@@ -1317,7 +1322,7 @@
             spawnEnemy('diabolus');
             spawnEnemy('hivequeen');
             spawnRing('tribe', 80);
-            addNotif('⚠️ ⚠️ 최후의 물결! 디아볼루스 2기 + 하이브퀸!', '#ff00ff');
+            addNotif('⚠️ 최후의 습격', '#ff0000');
             sfx.shoot();
          }
          // ── 10분 (600s): 워퀸 - 최종 보스 ──
@@ -1333,25 +1338,25 @@
          // Phase 1: 60s마다 15마리 (60~180s)
          if (curS >= 60 && curS < 180 && curS % 60 === 0) {
             spawnCharge('shambler', 25);
-            addNotif('⚠️ 휘청이 무리가 돌진합니다!', '#00ffaa');
+            addNotif('⚠️ 휘청이는 자 습격', '#ff0000');
             sfx.shoot();
          }
          // Phase 2: 45s마다 25마리 (180~330s)
          if (curS >= 180 && curS < 330 && curS % 45 === 0) {
             spawnCharge('shambler', 45);
-            addNotif('⚠️ 더 많은 휘청이가 몰려옵니다!', '#00ffaa');
+            addNotif('⚠️ 휘청이는 자 습격', '#ff0000');
             sfx.shoot();
          }
          // Phase 3: 30s마다 40마리 (330~480s)
          if (curS >= 330 && curS < 480 && curS % 30 === 0) {
             spawnCharge('shambler', 70);
-            addNotif('⚠️ 휘청이 대군!', '#00ffaa');
+            addNotif('⚠️ 휘청이는 자 습격', '#ff0000');
             sfx.shoot();
          }
          // Phase 4: 20s마다 60마리 (480s~)
          if (curS >= 480 && curS % 20 === 0) {
             spawnCharge('shambler', 110);
-            addNotif('⚠️ 휘청이 대군이 쏟아집니다!', '#ff4400');
+            addNotif('⚠️ 휘청이는 자 습격', '#ff0000');
             sfx.shoot();
          }
       }
@@ -1665,7 +1670,7 @@
       if (e.boss && e.type !== 'warqueen' && !rimworldDlcAcquired) {
         // 보스 처치 시 보물상자 드롭 (워퀸 제외 - 승리 처리됨)
         items.push({ x: e.x, y: e.y, type: 'chest', life: 60 });
-        addNotif('보물 상자가 떨어졌습니다!', '#ffd700');
+        addNotif('⚠️ 귀중품이 있는 보물상자', '#00aaff');
       } else if (!e.boss && Math.random() < 0.4 && gems.length < 400) {
         gems.push({ x: e.x + rand(-18, 18), y: e.y + rand(-18, 18), val: e.xpVal, frame: 0, type: 'green' });
       }
@@ -1707,7 +1712,7 @@
           player.hp = player.maxHp * 0.5;
           player.invincibleT = 3.0; // 3초 무적
           addFT(player.x, player.y - 40, '부활!', '#ffff00');
-          addNotif('티라미수로 부활했습니다!', '#ffaa00');
+          addNotif('부활!', '#ffaa00');
           return;
         }
         player.hp = 0; player.alive = false;
@@ -2393,11 +2398,12 @@
 
       notifs.forEach((n, i) => {
         ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        const tw = ctx.measureText(n.txt).width + 20;
-        rr(W - tw - 10, 150 + i * 30, tw, 25, 4); ctx.fill();
-        ctx.fillStyle = n.col; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'right';
-        ctx.fillText(n.txt, W - 20, 167 + i * 30);
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.font = 'bold 18px Courier New';
+        const tw = ctx.measureText(n.txt).width + 30;
+        rr(W - tw - 10, 150 + i * 45, tw, 35, 6); ctx.fill();
+        ctx.fillStyle = n.col; ctx.textAlign = 'right';
+        ctx.fillText(n.txt, W - 25, 174 + i * 45);
         ctx.restore();
       });
 
@@ -3538,6 +3544,50 @@
       ctx.fillStyle = '#ffd700'; ctx.font = 'bold 40px Courier New'; ctx.fillText(title, W / 2, H / 2 - 50);
       ctx.restore();
     }
+
+    function drawStory() {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
+      
+      ctx.font = '24px 굴림체, Gulim, sans-serif';
+      ctx.textAlign = 'left';
+      
+      let tx = 100, ty = 150;
+      
+      function drawColorLine(chunks, x, y) {
+        let curX = x;
+        for (let c of chunks) {
+          ctx.fillStyle = c[1];
+          ctx.fillText(c[0], curX, y);
+          curX += ctx.measureText(c[0]).width;
+        }
+      }
+
+      drawColorLine([
+        ["샬론 화이트스톤", "#ffa500"],
+        ["이 보낸 좌표에 도착하여 숨겨진 함선을 찾았습니다.", "#ffffff"]
+      ], tx, ty);
+      
+      ty += 80;
+      ctx.fillStyle = '#ffffff';
+      wrapText("우주선의 원자로는 오랫동안 가동되지 않아 바로 비행할 수 없습니다. 인공지능 핵과 상호작용하여 시동을 걸 수 있습니다.", tx, ty, W - 200, 35);
+      
+      ty += 100;
+      drawColorLine([
+        ["샬론 화이트스톤은 시동까지 약 ", "#ffffff"],
+        ["10분", "#4aafff"],
+        [" 이 걸리며,", "#ffffff"]
+      ], tx, ty);
+      
+      ty += 35;
+      ctx.fillStyle = '#ffffff';
+      wrapText("우주선의 에너지 파동이 먼 거리까지 퍼져나가 침입자와 보물사냥꾼들을 끌어들일 거라고 경고합니다. 방어체계가 구축되었는지 확인하세요.", tx, ty, W - 200, 35);
+
+      // Close button
+      ctx.fillStyle = '#d2b4de'; // 연보라색
+      ctx.font = 'bold 32px 굴림체, Gulim, sans-serif';
+      ctx.fillText("닫기", 100, H - 100);
+    }
     function drawSplash() {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       ctx.save(); ctx.textAlign = 'center';
@@ -3585,6 +3635,7 @@
       if (gstate === 'splash') { drawSplash(); }
       else if (gstate === 'menu') { drawGround(); drawMenu(); }
       else if (gstate === 'charsel') { drawGround(); drawMenu(); drawCharSel(); }
+      else if (gstate === 'story') { drawStory(); }
       else if (gstate === 'upgrade') { drawUpgradePage(); }
       else if (gstate === 'collection') { drawCollectionPage(); }
       else if (gstate === 'unlock') { drawUnlockPage(); }

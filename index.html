@@ -140,6 +140,7 @@
       ryoiki: new Audio('RyoikiTenkai.mp3')
     };
     Object.values(bgmTracks).forEach(a => { a.loop = true; a.volume = 0.4; });
+    bgmTracks.chest.volume = 0.9;
 
     const hurtSounds = {
       gutter: new Audio('ohmygod.mp3'),
@@ -150,7 +151,7 @@
     Object.values(hurtSounds).forEach(a => { a.loop = false; a.volume = 0.6; });
     const sfxGuilty = new Audio('guilty.mp3'); sfxGuilty.volume = 0.8;
     const sfxPazizik = new Audio('chzzksound.mp3'); sfxPazizik.volume = 0.7;
-    const sfxUnlock = new Audio('omtidomtidom.mp3'); sfxUnlock.volume = 0.8;
+    const sfxUnlock = new Audio('omtidomtidom.mp3'); sfxUnlock.volume = 0.3;
     const sfxSsaldapam = new Audio('ssaldapam.mp3'); sfxSsaldapam.volume = 0.4;
 
     let currentTrackName = null;

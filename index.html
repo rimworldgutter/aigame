@@ -364,11 +364,11 @@
     const WDEFS = {
       pistol: {
         id: 'pistol', name: '거찮은가', icon: 'gutterok.png', icon_key: 'gutterok', color: '#fff', cd: 0.67, maxLv: 5, desc: '주변을 번갈아 타격합니다.', lv: [
-          { dmg: 20, cnt: 1, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1 },
-          { dmg: 20, cnt: 2, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1 },
-          { dmg: 30, cnt: 2, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1 },
-          { dmg: 40, cnt: 2, rng: 275, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1 },
-          { dmg: 50, cnt: 2, rng: 275, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1 }
+          { dmg: 20, cnt: 1, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 },
+          { dmg: 20, cnt: 2, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 },
+          { dmg: 30, cnt: 2, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 },
+          { dmg: 40, cnt: 2, rng: 275, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 },
+          { dmg: 50, cnt: 2, rng: 275, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 }
         ]
       },
       knife: {
@@ -449,11 +449,11 @@
         desc: '거찮은가의 강화형. 빨간 이펙트, 치명타 피해 및 공격당 강력한 흡혈.',
         recipe: { weapon: 'pistol', passive: 'blackheart' },
         lv: [
-          { dmg: 180, cnt: 8, rng: 420, spd: 0, cd: 0.9, crit: 0.35, critMult: 2.5, lifeSteal: 8 },
-          { dmg: 210, cnt: 8, rng: 450, spd: 0, cd: 0.85, crit: 0.38, critMult: 2.5, lifeSteal: 10 },
-          { dmg: 240, cnt: 10, rng: 480, spd: 0, cd: 0.8, crit: 0.40, critMult: 2.6, lifeSteal: 12 },
-          { dmg: 270, cnt: 10, rng: 510, spd: 0, cd: 0.75, crit: 0.43, critMult: 2.6, lifeSteal: 14 },
-          { dmg: 320, cnt: 12, rng: 550, spd: 0, cd: 0.7, crit: 0.50, critMult: 2.8, lifeSteal: 18 }
+          { dmg: 180, cnt: 8, rng: 420, spd: 0, cd: 0.9, crit: 0.35, critMult: 2.5, lifeSteal: 8, hitH: 160 },
+          { dmg: 210, cnt: 8, rng: 450, spd: 0, cd: 0.85, crit: 0.38, critMult: 2.5, lifeSteal: 10, hitH: 160 },
+          { dmg: 240, cnt: 10, rng: 480, spd: 0, cd: 0.8, crit: 0.40, critMult: 2.6, lifeSteal: 12, hitH: 160 },
+          { dmg: 270, cnt: 10, rng: 510, spd: 0, cd: 0.75, crit: 0.43, critMult: 2.6, lifeSteal: 14, hitH: 160 },
+          { dmg: 320, cnt: 12, rng: 550, spd: 0, cd: 0.7, crit: 0.50, critMult: 2.8, lifeSteal: 18, hitH: 160 }
         ]
       },
       duckkov: {
@@ -559,7 +559,7 @@
 
       // ─── [A] 빠르고 체력 낮음: 다람쥐, 휘청이
       daramg:   { name: '다람쥐',   hp: 1,  spd: 200, dmg: 5,  xp: 4,  sz: 12, type: 'daramg',   atkRng: 22, atkCd: 0.1  },
-      shambler: { name: '휘청이',   hp: 1,  spd: 220, dmg: 10, xp: 3,  sz: 35, type: 'shambler', atkRng: 30, atkCd: 0.1  },
+      shambler: { name: '휘청이',   hp: 1,  spd: 200, dmg: 10, xp: 3,  sz: 35, type: 'shambler', atkRng: 30, atkCd: 0.1  },
 
       // ─── [B] 느리고 체력 높음: 피그스킨, 부족민, 폭탄사슴, 이타킨
       pigskin:  { name: '피그스킨', hp: 1,  spd: 82,  dmg: 10, xp: 6,  sz: 35, type: 'pigskin',  atkRng: 30, atkCd: 0.1  },
@@ -574,7 +574,7 @@
 
       // ─── 엘리트/보스
       centipede:  { name: '센티피드',   hp: 500,    spd: 100, dmg: 25, xp: 500,  sz: 55, type: 'centipede',  atkRng: 48, atkCd: 0.1, boss: true },
-      trumbo:     { name: '트럼보',     hp: 500,    spd: 160, dmg: 12, xp: 150,  sz: 65, type: 'trumbo',     atkRng: 50, atkCd: 0.1, boss: true },
+      trumbo:     { name: '트럼보',     hp: 100,    spd: 160, dmg: 12, xp: 150,  sz: 65, type: 'trumbo',     atkRng: 50, atkCd: 0.1, boss: true },
       megaspider: { name: '메가스파이더',hp: 500,    spd: 150, dmg: 22, xp: 150,  sz: 45, type: 'megaspider', atkRng: 40, atkCd: 0.1, boss: true },
       alphatrumbo:{ name: '알파트럼보', hp: 500,    spd: 155, dmg: 25, xp: 400,  sz: 110, type: 'alphatrumbo',atkRng: 50, atkCd: 0.1, boss: true },
       ricemonkey: { name: '쌀숭이',     hp: 1,      spd: 160, dmg: 10, xp: 300,  sz: 36, type: 'ricemonkey', atkRng: 40, atkCd: 0.1, boss: true },
@@ -1411,7 +1411,7 @@
           const vy = player.y - 12 - (i * 5);
           // Red VFX for guilty, white for pistol
           vfx.push({ type: 'whip', x: vx, y: vy, w: s.rng, life: 0.15, maxL: 0.15, col: isGuilty ? '#ff2200' : '#fff', side });
-          const hitW = s.rng; const hitH = 60;
+          const hitW = s.rng; const hitH = s.hitH || 60;
           for (const e of enemies) {
             if (!e.dead) {
               const dx = e.x - player.x;

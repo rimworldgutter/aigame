@@ -316,7 +316,7 @@
       spellbinder:  { baseCost: 300,  maxRank: 2, effect: 'duration', perRank: 0.10,  desc: '랭크당 지속시간이 10% 증가합니다 (최대 +20%).' },
       duplicator:   { baseCost: 1000, maxRank: 2, effect: 'projAdd',  perRank: 1,     desc: '랭크당 투사체 수가 1개 증가합니다 (최대 +2).' },
       wings:        { baseCost: 300,  maxRank: 2, effect: 'moveMult', perRank: 0.10,  desc: '랭크당 이동 속도가 10% 증가합니다 (최대 +20%).' },
-      attractorb:   { baseCost: 300,  maxRank: 2, effect: 'magnet',   perRank: 30,    desc: '랭크당 자석 범위가 30 증가합니다 (최대 +60).' },
+      attractorb:   { baseCost: 300,  maxRank: 2, effect: 'magnet',   perRank: 100,   desc: '랭크당 자석 범위가 100 증가합니다 (최대 +200).' },
       tiramisu:     { baseCost: 5000, maxRank: 1, effect: 'maxRevives',perRank: 1,    desc: '50% 체력으로 1회 부활합니다.' }
     };
     const UPGRADE_ORDER = ['spinach','armor','redheart','blackheart','tome','candelabrador','bracer','spellbinder','duplicator','wings','attractorb','tiramisu'];
@@ -364,11 +364,11 @@
     const WDEFS = {
       pistol: {
         id: 'pistol', name: '거찮은가', icon: 'gutterok.png', icon_key: 'gutterok', color: '#fff', cd: 0.67, maxLv: 5, desc: '주변을 번갈아 타격합니다.', lv: [
-          { dmg: 20, cnt: 1, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 },
-          { dmg: 20, cnt: 2, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 },
-          { dmg: 30, cnt: 2, rng: 250, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 },
-          { dmg: 40, cnt: 2, rng: 275, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 },
-          { dmg: 50, cnt: 2, rng: 275, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 120 }
+          { dmg: 20, cnt: 1, rng: 350, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 200 },
+          { dmg: 20, cnt: 2, rng: 350, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 200 },
+          { dmg: 30, cnt: 2, rng: 350, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 220 },
+          { dmg: 40, cnt: 2, rng: 380, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 240 },
+          { dmg: 50, cnt: 2, rng: 420, spd: 0, cd: 0.67, shotInterval: 0.1, kb: 10, pierce: -1, hitH: 260 }
         ]
       },
       knife: {
@@ -436,11 +436,11 @@
       },
       lightning: {
         id: 'lightning', name: '번개반지', icon: 'lightning.png', icon_key: 'lightning', color: '#00ffff', maxLv: 5, desc: '무작위 적에게 번개를 떨어트려 범위 공격을 합니다.', lv: [
-          { dmg: 30, cd: 7.0, shotInterval: 0.05, cnt: 1, sz: 20, kb: 10 },
-          { dmg: 30, cd: 6.5, shotInterval: 0.05, cnt: 2, sz: 28, kb: 10 },
-          { dmg: 50, cd: 6.5, shotInterval: 0.05, cnt: 2, sz: 36, kb: 10 },
-          { dmg: 50, cd: 6.0, shotInterval: 0.05, cnt: 3, sz: 45, kb: 10 },
-          { dmg: 90, cd: 6.0, shotInterval: 0.05, cnt: 3, sz: 60, kb: 10 }
+          { dmg: 30, cd: 7.0, shotInterval: 0.05, cnt: 1, sz: 20, kb: 10, rng: 400 },
+          { dmg: 30, cd: 6.5, shotInterval: 0.05, cnt: 2, sz: 28, kb: 10, rng: 400 },
+          { dmg: 50, cd: 6.5, shotInterval: 0.05, cnt: 2, sz: 36, kb: 10, rng: 400 },
+          { dmg: 50, cd: 6.0, shotInterval: 0.05, cnt: 3, sz: 45, kb: 10, rng: 400 },
+          { dmg: 90, cd: 6.0, shotInterval: 0.05, cnt: 3, sz: 60, kb: 10, rng: 400 }
         ]
       },
       // ─── 조합 무기 ───────────────────────────────────────
@@ -497,11 +497,11 @@
         desc: '번개반지의 진화형. 번개가 2번 연속 내리치며, 2차 번개는 비스듬히 내리치는 장판 폭발 후 강력한 피해를 줍니다.',
         recipe: { weapon: 'lightning', passive: 'duplicator' },
         lv: [
-          { dmg: 140, cd: 3.5, sz: 90, cnt: 1 },
-          { dmg: 170, cd: 3.2, sz: 100, cnt: 1 },
-          { dmg: 210, cd: 2.9, sz: 110, cnt: 1 },
-          { dmg: 260, cd: 2.6, sz: 120, cnt: 1 },
-          { dmg: 320, cd: 2.2, sz: 140, cnt: 1 }
+          { dmg: 140, cd: 3.5, sz: 90, cnt: 1, rng: 450 },
+          { dmg: 170, cd: 3.2, sz: 100, cnt: 1, rng: 450 },
+          { dmg: 210, cd: 2.9, sz: 110, cnt: 1, rng: 480 },
+          { dmg: 260, cd: 2.6, sz: 120, cnt: 1, rng: 480 },
+          { dmg: 320, cd: 2.2, sz: 140, cnt: 1, rng: 500 }
         ]
       },
       hellfire: {
@@ -663,7 +663,7 @@
         if (pid === 'spellbinder') player.duration += lv * 0.1;
         if (pid === 'duplicator') player.projAdd += lv;
         if (pid === 'wings') player.moveMult += lv * 0.1;
-        if (pid === 'attractorb') player.magnet += lv * 35;
+        if (pid === 'attractorb') player.magnet += lv * 200;
         if (pid === 'redheart') player.regen += lv * 0.2;
       }
 
@@ -1393,7 +1393,7 @@
       const s = def.lv[w.lv - 1];
       let tgt = nearest(player.x, player.y, s.rng * player.areaMult);
       if (def.id === 'flamegun' || def.id === 'assaultrifle' || def.id === 'hellfire') tgt = randomEnemy(player.x, player.y, s.rng * player.areaMult);
-      if (!tgt && !['pistol', 'guilty', 'spear', '1000year', 'grenade', 'mortar', 'lightning'].includes(def.id)) return;
+      if (!tgt && !['pistol', 'guilty', 'spear', '1000year', 'grenade', 'mortar', 'lightning', 'electrician', 'pazizik', 'hellfire', 'duckkov'].includes(def.id)) return;
 
       const dmg = (s.dmg + (player.danzoBonus || 0)) * player.dmgMult;
       const totalCount = s.cnt + player.projAdd;
@@ -1427,6 +1427,8 @@
                 hurtEnemy(e, finalDmg);
                 if (isGuilty) {
                   healPlayer(s.lifeSteal);
+                  // 죄책감 전용 빨간색 피 입자 효과
+                  for (let k = 0; k < 3; k++) addPart(e.x, e.y, { vx: rand(-100, 100), vy: rand(-150, 0), life: rand(0.3, 0.6), color: '#ff1100', sz: rand(2, 5) });
                 }
               }
             }
@@ -1726,7 +1728,7 @@
           hurtSounds.tynanDeath.currentTime = 0;
           hurtSounds.tynanDeath.play().catch(e => console.log(e));
         }
-        gstate = (gtime >= 600) ? 'ending' : 'dead';
+        gstate = (gtime >= 600 || rimworldDlcAcquired) ? 'ending' : 'dead';
         gold += sessionGold;
         localStorage.setItem('rimworld_gold', gold);
         if (kills > highscore) { highscore = kills; localStorage.setItem('rimworld_hs', highscore); }
@@ -2183,10 +2185,17 @@
 
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i]; it.life -= dt;
-        if (Math.hypot(player.x - it.x, player.y - it.y) < 35) {
+        const dx = player.x - it.x, dy = player.y - it.y, dist = Math.hypot(dx, dy);
+        // Item Magnet logic (특히 매혹구나 자석 아이템에 의해 하트/금화 자석 효과 적용)
+        if ((it.type === 'danzo_heart' || it.type === 'gold') && (dist < player.magnet || it.magnetized)) {
+          const spd = it.magnetized ? 900 : 700;
+          it.x += (dx / dist) * spd * dt; it.y += (dy / dist) * spd * dt;
+        }
+        if (dist < 35) {
           if (['cheese', 'magnet', 'powerbeam', 'bangjong', 'danzo_heart'].includes(it.type)) {
             if (it.type === 'magnet') { 
               for (const g of gems) g.magnetized = true; 
+              for (const item of items) item.magnetized = true; 
             } else if (it.type === 'cheese') {
               player.hp = Math.min(player.maxHp, player.hp + 30);
               gameStats.cheese++;
@@ -3667,7 +3676,12 @@
               ctx.save(); ctx.translate(s.x, s.y);
               if (img && img.complete) {
                 ctx.globalAlpha = (v.life / v.maxL);
+                if (wCol !== '#fff') {
+                  ctx.shadowBlur = 25; ctx.shadowColor = wCol;
+                  ctx.filter = 'drop-shadow(0 0 10px #ff0000)'; 
+                }
                 ctx.drawImage(img, -v.w / 2, -15, v.w, 30);
+                if (wCol !== '#fff') ctx.filter = 'none';
               } else {
                 ctx.fillStyle = wCol; ctx.globalAlpha = (v.life / v.maxL) * 0.8;
                 ctx.shadowBlur = 15; ctx.shadowColor = wCol;

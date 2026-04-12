@@ -127,6 +127,8 @@
     mkImg('hypermode', 'hypermode.png');
     mkImg('tiramisu', 'tiramisu.png');
     mkImg('duck_proj', 'duck_proj.png');
+    mkImg('whip_left', 'whip_left.png');
+    mkImg('whip_right', 'whip_right.png');
 
     // ─── Audio ───────────────────────────────────────────
     const bgmTracks = {
@@ -145,8 +147,10 @@
     const hurtSounds = {
       gutter: new Audio('ohmygod.mp3'),
       insect: new Audio('insectah.mp3'),
+      tynan: new Audio('godgame.mp3'),
       gutterDeath: new Audio('ohmygoddeath.mp3'),
-      insectDeath: new Audio('C.VA.mp3')
+      insectDeath: new Audio('C.VA.mp3'),
+      tynanDeath: new Audio('ddonggame.mp3')
     };
     Object.values(hurtSounds).forEach(a => { a.loop = false; a.volume = 0.6; });
     const sfxGuilty = new Audio('guilty.mp3'); sfxGuilty.volume = 0.8;
@@ -1402,7 +1406,7 @@
           const vx = player.x + (side * s.rng / 2);
           const vy = player.y - 12 - (i * 5);
           // Red VFX for guilty, white for pistol
-          vfx.push({ type: 'whip', x: vx, y: vy, w: s.rng, life: 0.15, maxL: 0.15, col: isGuilty ? '#ff2200' : '#fff' });
+          vfx.push({ type: 'whip', x: vx, y: vy, w: s.rng, life: 0.15, maxL: 0.15, col: isGuilty ? '#ff2200' : '#fff', side });
           const hitW = s.rng; const hitH = 60;
           for (const e of enemies) {
             if (!e.dead) {
@@ -1533,7 +1537,7 @@
              } else {
                 w.activeTime = (w.activeTime || 0) + dt;
                 let actualDur = s.dur * player.duration;
-                if (def.id === 'knife') actualDur = s.dur;
+                if (def.id === 'knife') actualDur = (player.char === 'tynan') ? 999999 : s.dur;
                 if (w.activeTime >= actualDur) {
                    w.onCooldown = true;
                    w.orbs = [];
@@ -1713,6 +1717,9 @@
         } else if (player.char === 'insect') {
           hurtSounds.insectDeath.currentTime = 0;
           hurtSounds.insectDeath.play().catch(e => console.log(e));
+        } else if (player.char === 'tynan') {
+          hurtSounds.tynanDeath.currentTime = 0;
+          hurtSounds.tynanDeath.play().catch(e => console.log(e));
         }
         gstate = (gtime >= 600) ? 'ending' : 'dead';
         gold += sessionGold;
@@ -3596,12 +3603,18 @@
             if (v.type === 'whip') {
               const s = toS(v.x, v.y);
               const wCol = v.col || '#fff';
+              const img = v.side > 0 ? imgs.whip_right : imgs.whip_left;
               ctx.save(); ctx.translate(s.x, s.y);
-              ctx.fillStyle = wCol; ctx.globalAlpha = (v.life / v.maxL) * 0.8;
-              ctx.shadowBlur = 15; ctx.shadowColor = wCol;
-              rr(-v.w / 2, -6, v.w, 12, 6); ctx.fill();
-              ctx.globalAlpha = (v.life / v.maxL) * 0.4;
-              rr(-v.w / 2 - 10, -10, v.w + 20, 20, 10); ctx.fill();
+              if (img && img.complete) {
+                ctx.globalAlpha = (v.life / v.maxL);
+                ctx.drawImage(img, -v.w / 2, -15, v.w, 30);
+              } else {
+                ctx.fillStyle = wCol; ctx.globalAlpha = (v.life / v.maxL) * 0.8;
+                ctx.shadowBlur = 15; ctx.shadowColor = wCol;
+                rr(-v.w / 2, -6, v.w, 12, 6); ctx.fill();
+                ctx.globalAlpha = (v.life / v.maxL) * 0.4;
+                rr(-v.w / 2 - 10, -10, v.w + 20, 20, 10); ctx.fill();
+              }
               ctx.restore();
             }
           }

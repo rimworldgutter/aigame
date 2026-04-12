@@ -558,7 +558,7 @@
       candle: { name: '촛대', hp: 10, spd: 0, dmg: 0, xp: 0, sz: 20, type: 'candle', atkRng: 0, atkCd: 9999, isCandle: true },
 
       // ─── [A] 빠르고 체력 낮음: 다람쥐, 휘청이
-      daramg:   { name: '다람쥐',   hp: 35,  spd: 295, dmg: 5,  xp: 4,  sz: 12, type: 'daramg',   atkRng: 22, atkCd: 0.1  },
+      daramg:   { name: '다람쥐',   hp: 35,  spd: 200, dmg: 5,  xp: 4,  sz: 12, type: 'daramg',   atkRng: 22, atkCd: 0.1  },
       shambler: { name: '휘청이',   hp: 5,   spd: 220, dmg: 10, xp: 3,  sz: 35, type: 'shambler', atkRng: 30, atkCd: 0.1  },
 
       // ─── [B] 느리고 체력 높음: 피그스킨, 부족민, 폭탄사슴, 이타킨
@@ -1252,7 +1252,6 @@
          // ── 2분 (120s): 메가스파이더 + 다람쥐 포위 ──
          if (curS === 120) {
             spawnEnemy('megaspider');
-            spawnRing('daramg', 20);
             addNotif('⚠️ 곤충 습격', '#ff0000');
             sfx.shoot();
          }
@@ -1266,8 +1265,7 @@
          // ── 4분 (240s): 하이브퀸 ──
          if (curS === 240) {
             spawnEnemy('hivequeen');
-            spawnRing('daramg', 30);
-            addNotif('⚠️ 하이브퀸과 다람쥐 대군단!', '#ff0000');
+            addNotif('⚠️ 하이브퀸 강습!', '#ff0000');
             sfx.shoot();
          }
          // ── 5분 (300s): 센티피드 + 포위 ──

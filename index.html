@@ -30,7 +30,7 @@
 
 <body>
   <canvas id="c"></canvas>
-  <script type="module">
+  <script>
     'use strict';
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
@@ -38,7 +38,6 @@
     canvas.width = W; canvas.height = H;
 
     // ─── Image Loading ────────────────────────────────────
-    const imgMeta = await fetch("./assets/img/ImageMeta.JSON").then((res) => res.json());
     const imgs = {};
     function mkImg(k, s) { const i = new Image(); i.src = s; imgs[k] = i; }
 
@@ -135,6 +134,7 @@
 
     // ─── Audio ───────────────────────────────────────────
     const bgmTracks = {
+      start: new Audio("assets/audio/start.mp3"),
       peace: new Audio('assets/audio/peace.mp3'),
       raid1: new Audio('assets/audio/raid1.mp3'),
       raid2: new Audio('assets/audio/raid2.mp3'),
@@ -143,30 +143,11 @@
       ending: new Audio('assets/audio/ending.mp3'),
       chest: new Audio('assets/audio/chestbgm.mp3'),
       ryoiki: new Audio('assets/audio/RyoikiTenkai.mp3')
-
-
-    for (const [key, value] of Object.entries(imgMeta)) {
-      mkImg(key, value);
-    }
-
-
-    // ─── Audio ───────────────────────────────────────────
-    const bgmTracks = {
-      start: new Audio("./assets/audio/start.mp3"),
-      peace: new Audio('./assets/audio/peace.mp3'),
-      raid1: new Audio('./assets/audio/raid1.mp3'),
-      raid2: new Audio('./assets/audio/raid2.mp3'),
-      raid3: new Audio('./assets/audio/raid3.mp3'),
-      ending: new Audio('./assets/audio/ending.mp3'),
-      chest: new Audio('./assets/audio/chestbgm.mp3'),
-      ryoiki: new Audio('./assets/audio/RyoikiTenkai.mp3')
-
     };
     Object.values(bgmTracks).forEach(a => { a.loop = true; a.volume = 0.4; });
     bgmTracks.chest.volume = 0.9;
 
     const hurtSounds = {
-
       gutter: new Audio('assets/audio/ohmygod.mp3'),
       insect: new Audio('assets/audio/insectah.mp3'),
       tynan: new Audio('assets/audio/godgame.mp3'),
@@ -175,102 +156,31 @@
       tynanDeath: new Audio('assets/audio/ddonggame.mp3')
     };
     Object.values(hurtSounds).forEach(a => { a.loop = false; a.volume = 0.6; });
-    const sfxGuilty = new Audio('assets/audio/guilty.mp3'); sfxGuilty.volume = 0.8;
-    const sfxPazizik = new Audio('assets/audio/chzzksound.mp3'); sfxPazizik.volume = 0.7;
-    const sfxUnlock = new Audio('assets/audio/omtidomtidom.mp3'); sfxUnlock.volume = 0.3;
-    const sfxSsaldapam = new Audio('assets/audio/ssaldapam.mp3'); sfxSsaldapam.volume = 0.4;
-
-      gutter: new Audio('./assets/audio/ohmygod.mp3'),
-      insect: new Audio('./assets/audio/insectah.mp3'),
-      gutterDeath: new Audio('./assets/audio/ohmygoddeath.mp3'),
-      insectDeath: new Audio('./assets/audio/C.VA.mp3')
-    };
-    Object.values(hurtSounds).forEach(a => { a.loop = false; a.volume = 0.6; });
-    const sfxGuilty = new Audio('./assets/audio/guilty.mp3'); sfxGuilty.volume = 0.8;
-    const sfxPazizik = new Audio('./assets/audio/chzzksound.mp3'); sfxPazizik.volume = 0.7;
 
     const soundeffect = {
-      raidAlert: new Audio("./assets/audio/raidalert.mp3"),
-      start: new Audio("./assets/audio/start.mp3"),
-
+      raidAlert: new Audio("assets/audio/raidalert.mp3"),
+      guilty: new Audio('assets/audio/guilty.mp3'),
+      pazizik: new Audio('assets/audio/chzzksound.mp3'),
+      unlock: new Audio('assets/audio/omtidomtidom.mp3'),
+      ssaldapam: new Audio('assets/audio/ssaldapam.mp3')
     };
-    Object.values(soundeffect).forEach((a) => {
-      a.loop = false;
-      a.volume = 0.6;
-    });
-
+    Object.values(soundeffect).forEach(a => { a.loop = false; a.volume = 0.6; });
 
     let currentTrackName = null;
-    let fadeInterval = null;
-
     function playBGM(name) {
-      if (
-        currentTrackName === name &&
-        (name === null || !bgmTracks[name].paused)
-      )
-        return;
-
-      const oldTrackName = currentTrackName;
+      if (currentTrackName === name && (name === null || !bgmTracks[name].paused)) return;
+      if (currentTrackName && bgmTracks[currentTrackName]) {
+        bgmTracks[currentTrackName].pause();
+        bgmTracks[currentTrackName].currentTime = 0;
+      }
       currentTrackName = name;
-
-      const oldTrack = oldTrackName ? bgmTracks[oldTrackName] : null;
-      const newTrack = name ? bgmTracks[name] : null;
-
-      if (fadeInterval) clearInterval(fadeInterval);
-
-      if (newTrack) {
-        newTrack.volume = 0;
-        newTrack.play().catch((e) => console.log("BGM play failed:", e));
-      }
-
-      const fadeSteps = 20;
-      const fadeDuration = 1000; // 1 second crossfade
-      const intervalMs = fadeDuration / fadeSteps;
-      const volStep = bgmVol / fadeSteps;
-
-      fadeInterval = setInterval(() => {
-        let finished = true;
-
-        // Fade out previous track
-        if (oldTrack) {
-          let v = oldTrack.volume - volStep;
-          if (v <= 0) {
-            oldTrack.volume = 0;
-            oldTrack.pause();
-            oldTrack.currentTime = 0;
-          } else {
-            oldTrack.volume = v;
-            finished = false;
-          }
-        }
-
-        // Fade in new track
-        if (newTrack) {
-          let v = newTrack.volume + volStep;
-          if (v >= bgmVol) {
-            newTrack.volume = bgmVol;
-          } else {
-            newTrack.volume = v;
-            finished = false;
-          }
-        }
-
-        if (finished) clearInterval(fadeInterval);
-      }, intervalMs);
-    }
-
-    function playSoundEffect(name) {
-      if (soundeffect[name]) {
-        soundeffect[name].currentTime = 0;
-        soundeffect[name].play().catch((e) => console.log("Sound effect play failed:", e));
+      if (name && bgmTracks[name]) {
+        bgmTracks[name].volume = bgmVol;
+        bgmTracks[name].play().catch(e => console.log("BGM play failed:", e));
       }
     }
-
 
     const titleBgm = new Audio('assets/audio/titlemusic.mp3');
-
-    const titleBgm = new Audio('./assets/audio/titlemusic.mp3');
-
     titleBgm.loop = true;
     titleBgm.volume = 0.6;
     function stopGameBGM() {
@@ -418,21 +328,6 @@
       tiramisu:     { baseCost: 5000, maxRank: 1, effect: 'maxRevives',perRank: 1,    desc: '50% 체력으로 1회 부활합니다.' }
     };
     const UPGRADE_ORDER = ['spinach','armor','redheart','blackheart','tome','candelabrador','bracer','spellbinder','duplicator','wings','attractorb','tiramisu'];
-
-      spinach: { maxRank: 5, effect: 'dmgMult', perRank: 0.05, desc: '랭크당 피해량이 5% 증가합니다 (최대 +25%).' },
-      armor: { maxRank: 5, effect: 'armor', perRank: 1, desc: '랭크당 방어력이 1 증가합니다 (최대 +5).' },
-      redheart: { maxRank: 5, effect: 'regen', perRank: 0.5, desc: '랭크당 HP 회복이 0.5/초 증가합니다 (최대 +2.5/초).' },
-      blackheart: { maxRank: 5, effect: 'dmgRed', perRank: 0.04, desc: '랭크당 피해 감소가 4% 증가합니다 (최대 +20%).' },
-      tome: { maxRank: 5, effect: 'cdMult', perRank: -0.08, desc: '랭크당 쿨타임이 8% 감소합니다 (최대 -40%).' },
-      candelabrador: { maxRank: 5, effect: 'areaMult', perRank: 0.10, desc: '랭크당 공격 범위가 10% 증가합니다 (최대 +50%).' },
-      bracer: { maxRank: 5, effect: 'projSpd', perRank: 0.10, desc: '랭크당 투사체 속도가 10% 증가합니다 (최대 +50%).' },
-      spellbinder: { maxRank: 5, effect: 'duration', perRank: 0.10, desc: '랭크당 지속시간이 10% 증가합니다 (최대 +50%).' },
-      duplicator: { maxRank: 5, effect: 'projAdd', perRank: 1, desc: '랭크당 투사체 수가 1개 증가합니다 (최대 +5).' },
-      wings: { maxRank: 5, effect: 'moveMult', perRank: 0.10, desc: '랭크당 이동 속도가 10% 증가합니다 (최대 +50%).' },
-      attractorb: { maxRank: 5, effect: 'magnet', perRank: 30, desc: '랭크당 자석 범위가 30 증가합니다 (최대 +150).' }
-    };
-    const UPGRADE_ORDER = ['spinach', 'armor', 'redheart', 'blackheart', 'tome', 'candelabrador', 'bracer', 'spellbinder', 'duplicator', 'wings', 'attractorb'];
-
 
     // ─── Collection Items List ────────────────────────────
     const COLLECTION_ITEMS = [
@@ -830,7 +725,7 @@
             changed = true;
             if (u.reward !== 'hyper_mode') addNotif('잠금 해제됨: ' + u.rewardName, '#ffff00');
             else addNotif('축하합니다! 하이퍼 모드가 해제되었습니다!', '#ffaa00');
-            sfxUnlock.currentTime = 0; sfxUnlock.play().catch(e => console.log(e));
+            soundeffect.unlock.currentTime = 0; soundeffect.unlock.play().catch(e => console.log(e));
           }
         }
       }
@@ -1019,8 +914,6 @@
       }
       
 
-      mouseX = (e.clientX - r.left) * (W / r.width);
-      mouseY = (e.clientY - r.top) * (H / r.height);
 
 
       if (unlockDragObj.active && gstate === 'unlock') {
@@ -1303,20 +1196,9 @@
     function updateSpawn() {
       spawnT += dt;
 
-
-      if (gtime >= 600 && gstate === 'playing') {
-        let hasWarqueen = enemies.some(e => e.type === 'warqueen');
-        if (!hasWarqueen) {
-          addNotif('⚠️ 미식별 거대 함선 징후... 워퀸이 강습합니다!', '#ff00ff');
-          spawnEnemy('warqueen');
-          playSoundEffect("raidAlert");
-        }
-      }
-
-
+      // Spawn Phase Table (10-minute game pacing)
       const tbl = getSpawnTable(gtime);
       if (!tbl.length) return;
-
 
       // Spawn rate & count: tightly tuned per phase for pacing
       let rate, baseCnt;
@@ -1325,7 +1207,7 @@
       } else if (gtime < 120) {
         rate = 2.8;   baseCnt = 2;   // Phase 1: slow
       } else if (gtime < 210) {
-        rate = 1.6;   baseCnt = 4;   // Phase 2: picking up (2min → 수 증가)
+        rate = 1.6;   baseCnt = 4;   // Phase 2: picking up (2min -> 수 증가)
       } else if (gtime < 330) {
         rate = 1.0;   baseCnt = 6;   // Phase 3: dangerous
       } else if (gtime < 480) {
@@ -1334,20 +1216,15 @@
         rate = 0.35;  baseCnt = 14;  // Phase 5: apocalypse
       }
       
-
-      let rate = Math.max(0.15, 1.5 - gtime / 120);
-      let baseCnt = Math.floor(3 + gtime / 25);
-
       if (rimworldDlcAcquired) {
-        rate = 0.05;
-        baseCnt = baseCnt * 5;
+        rate = 0.1;
+        baseCnt = baseCnt * 2;
         if (Math.random() < 0.02) spawnEnemy('trumbo');
         if (Math.random() < 0.05) spawnEnemy('megaspider');
       }
 
       if (spawnT >= rate) {
         spawnT -= rate;
-        
         let type;
         if (rimworldDlcAcquired) {
           const allTypes = Object.keys(EDEFS).filter(k => k !== 'warqueen' && k !== 'candle');
@@ -1357,164 +1234,48 @@
           type = tbl[0][0];
           for (const [t, w] of tbl) { rv -= w; if (rv <= 0) { type = t; break; } }
         }
-
-        
-        const maxNormal = rimworldDlcAcquired ? 300 : (gtime < 60 ? 1 : gtime < 120 ? 3 : gtime < 210 ? 6 : gtime < 330 ? 9 : gtime < 480 ? 12 : 20);
-        const cnt = Math.min(maxNormal, baseCnt);
+        const cnt = Math.min(rimworldDlcAcquired ? 100 : 30, baseCnt);
         for (let i = 0; i < cnt; i++) spawnEnemy(type);
-
-
-        const cnt = Math.min(rimworldDlcAcquired ? 300 : 30, baseCnt);
-        for (let i = 0; i < cnt; i++)spawnEnemy(type);
-
       }
 
       if (gtime >= riceSpawnT && gstate === 'playing') {
         spawnEnemy('ricemonkey');
         addNotif('⚠️ 우우우우 쌀쌀쌀', '#ffff00');
-
-        sfxSsaldapam.currentTime = 0; sfxSsaldapam.play().catch(e => console.log(e));
-
-        playSoundEffect("raidAlert");
-
-        riceSpawnT = gtime + rand(60, 240); // 1~4분 뒤 재생성
+        if (soundeffect.ssaldapam) { soundeffect.ssaldapam.currentTime = 0; soundeffect.ssaldapam.play().catch(e => console.log(e)); }
+        if (soundeffect.raidAlert) { soundeffect.raidAlert.currentTime = 0; soundeffect.raidAlert.play().catch(e => console.log(e)); }
+        riceSpawnT = gtime + rand(60, 240);
       }
 
       if (gtime >= candleSpawnT && gstate === 'playing') {
         spawnEnemy('candle');
-        candleSpawnT = gtime + rand(10, 20); // 10~20초마다 촛대 재생성
+        candleSpawnT = gtime + rand(10, 20);
       }
-
 
       const prevS = Math.floor(gtime - dt), curS = Math.floor(gtime);
       if (curS > prevS && gstate === 'playing') {
-
-         // ── 1분 (60s): 첫 번째 경고 - 트럼보 ──
-         if (curS === 60) {
-            spawnEnemy('trumbo');
-            addNotif('⚠️ 트럼보 광란', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 2분 (120s): 메가스파이더 + 다람쥐 포위 ──
-         if (curS === 120) {
-            spawnEnemy('megaspider');
-            addNotif('⚠️ 곤충 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 3분 (180s): 알파트럼보 ──
-         if (curS === 180) {
-            spawnEnemy('alphatrumbo');
-            spawnRing('tribe', 40);
-            addNotif('⚠️ 트럼보 광란', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 4분 (240s): 하이브퀸 ──
-         if (curS === 240) {
-            spawnEnemy('hivequeen');
-            addNotif('⚠️ 하이브퀸 강습!', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 5분 (300s): 센티피드 + 포위 ──
-         if (curS === 300) {
-            spawnEnemy('centipede');
-            spawnRing('yttakin', 20);
-            addNotif('⚠️ 메카노이드 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 6분 (360s): 알파트럼보 + 메가스파이더 연속 ──
-         if (curS === 360) {
-            spawnEnemy('alphatrumbo');
-            spawnEnemy('megaspider');
-            spawnRing('warg', 18);
-            addNotif('⚠️ 대규모 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 7분 (420s): 디아볼루스 ──
-         if (curS === 420) {
-            spawnEnemy('diabolus');
-            spawnRing('lancer', 16);
-            addNotif('⚠️ 메카노이드 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 7분30초 (450s): 센티피드 2마리 ──
-         if (curS === 450) {
-            spawnEnemy('centipede');
-            spawnEnemy('centipede');
-            spawnRing('boomalope', 20);
-            addNotif('⚠️ 메카노이드 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 8분 (480s): 지옥의 시작 - 몬스터 홍수 ──
-         if (curS === 480) {
-            spawnEnemy('alphatrumbo');
-            spawnEnemy('diabolus');
-            spawnRing('lancer', 24);
-            spawnRing('warg', 20);
-            addNotif('⚠️ ⚠️ 지옥의 서막', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 8분30초 (510s): 센티피드 3마리 ──
-         if (curS === 510) {
-            spawnEnemy('centipede');
-            spawnEnemy('centipede');
-            spawnEnemy('centipede');
-            addNotif('⚠️ 메카노이드 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 9분 (540s): 디아볼루스 2마리 + 하이브퀸 ──
-         if (curS === 540) {
-            spawnEnemy('diabolus');
-            spawnEnemy('diabolus');
-            spawnEnemy('hivequeen');
-            spawnRing('tribe', 80);
-            addNotif('⚠️ 최후의 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // ── 10분 (600s): 워퀸 - 최종 보스 ──
+         if (curS === 60) { spawnEnemy('trumbo'); addNotif('⚠️ 트럼보 광란', '#ff0000'); sfx.shoot(); }
+         if (curS === 120) { spawnEnemy('megaspider'); addNotif('⚠️ 곤충 습격', '#ff0000'); sfx.shoot(); }
+         if (curS === 180) { spawnEnemy('alphatrumbo'); spawnRing('tribe', 40); addNotif('⚠️ 트럼보 광란', '#ff0000'); sfx.shoot(); }
+         if (curS === 240) { spawnEnemy('hivequeen'); addNotif('⚠️ 하이브퀸 강습!', '#ff0000'); sfx.shoot(); }
+         if (curS === 300) { spawnEnemy('centipede'); spawnRing('yttakin', 20); addNotif('⚠️ 메카노이드 습격', '#ff0000'); sfx.shoot(); }
+         if (curS === 360) { spawnEnemy('alphatrumbo'); spawnEnemy('megaspider'); spawnRing('warg', 18); addNotif('⚠️ 대규모 습격', '#ff0000'); sfx.shoot(); }
+         if (curS === 420) { spawnEnemy('diabolus'); spawnRing('lancer', 16); addNotif('⚠️ 메카노이드 습격', '#ff0000'); sfx.shoot(); }
+         if (curS === 450) { spawnEnemy('centipede'); spawnEnemy('centipede'); spawnRing('boomalope', 20); addNotif('⚠️ 메카노이드 습격', '#ff0000'); sfx.shoot(); }
+         if (curS === 480) { spawnEnemy('alphatrumbo'); spawnEnemy('diabolus'); spawnRing('lancer', 24); spawnRing('warg', 20); addNotif('⚠️ ⚠️ 지옥의 서막', '#ff0000'); sfx.shoot(); }
+         if (curS === 510) { spawnEnemy('centipede'); spawnEnemy('centipede'); spawnEnemy('centipede'); addNotif('⚠️ 메카노이드 습격', '#ff0000'); sfx.shoot(); }
+         if (curS === 540) { spawnEnemy('diabolus'); spawnEnemy('diabolus'); spawnEnemy('hivequeen'); spawnRing('tribe', 80); addNotif('⚠️ 최후의 습격', '#ff0000'); sfx.shoot(); }
          if (curS === 600) {
-            let hasWarqueen = enemies.some(e => e.type === 'warqueen');
-            if (!hasWarqueen) {
+            if (!enemies.some(e => e.type === 'warqueen')) {
                addNotif('⚠️ 미식별 거대 함선 징후... 워퀸이 강습합니다!', '#ff00ff');
                spawnEnemy('warqueen');
+               if (soundeffect.raidAlert) { soundeffect.raidAlert.currentTime = 0; soundeffect.raidAlert.play().catch(e => console.log(e)); }
             }
          }
 
-         // ── 휘청이 돌진 이벤트: 시간대별로 수와 주기 조절 ──
-         // Phase 1: 60s마다 15마리 (60~180s)
-         if (curS >= 60 && curS < 180 && curS % 60 === 0) {
-            spawnCharge('shambler', 25);
-            addNotif('⚠️ 휘청이는 자 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // Phase 2: 45s마다 25마리 (180~330s)
-         if (curS >= 180 && curS < 330 && curS % 45 === 0) {
-            spawnCharge('shambler', 45);
-            addNotif('⚠️ 휘청이는 자 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // Phase 3: 30s마다 40마리 (330~480s)
-         if (curS >= 330 && curS < 480 && curS % 30 === 0) {
-            spawnCharge('shambler', 70);
-            addNotif('⚠️ 휘청이는 자 습격', '#ff0000');
-            sfx.shoot();
-         }
-         // Phase 4: 20s마다 60마리 (480s~)
-         if (curS >= 480 && curS % 20 === 0) {
-            spawnCharge('shambler', 110);
-            addNotif('⚠️ 휘청이는 자 습격', '#ff0000');
-            sfx.shoot();
-         }
-
-      const prevM = Math.floor((gtime - dt) / 60), curM = Math.floor(gtime / 60);
-      if (curM > prevM && curM > 0) {
-        if (curM === 1) addNotif('우주 해적들 무리가 근처에 도착했습니다.', '#ffaa44');
-        if (curM === 3) { addNotif('적의 공세가 거세집니다!', '#ff4444'); sfx.shoot(); }
-        if (curM % 2 === 0 && curM < 10) {
-          addNotif('⚠️ 경고: 포위망이 형성되고 엘리트 개체가 출현합니다!', '#ff0000');
-          sfx.shoot();
-        }
-        playSoundEffect("raidAlert");
-
+         if (curS >= 60 && curS < 180 && curS % 60 === 0) { spawnCharge('shambler', 25); addNotif('⚠️ 휘청이는 자 습격', '#ff0000'); sfx.shoot(); }
+         if (curS >= 180 && curS < 330 && curS % 45 === 0) { spawnCharge('shambler', 45); addNotif('⚠️ 휘청이는 자 습격', '#ff0000'); sfx.shoot(); }
+         if (curS >= 330 && curS < 480 && curS % 30 === 0) { spawnCharge('shambler', 70); addNotif('⚠️ 휘청이는 자 습격', '#ff0000'); sfx.shoot(); }
+         if (curS >= 480 && curS % 20 === 0) { spawnCharge('shambler', 110); addNotif('⚠️ 휘청이는 자 습격', '#ff0000'); sfx.shoot(); }
       }
     }
 
@@ -3342,21 +3103,6 @@
           ctx.drawImage(imgs.cursor, bx + bw/2 - tw - ox - 15, by + bh/2 - 20, 32, 32);
           ctx.save(); ctx.translate(bx + bw/2 + tw + ox + 15, by + bh/2 - 20); ctx.scale(-1, 1);
           ctx.drawImage(imgs.cursor, -15, 0, 32, 32); ctx.restore();
-
-        const btnImg = [imgs.startbutton, imgs.strongbutton, imgs.collectbutton, imgs.unlock][i];
-        if (btnImg && btnImg.complete) {
-          ctx.globalAlpha = isSel ? 1 : 0.7;
-          ctx.drawImage(btnImg, W / 2 - 90, y - 18, 180, 36);
-          ctx.globalAlpha = 1;
-        } else { ctx.fillStyle = isSel ? '#fff' : '#999'; ctx.fillText(text, W / 2, y); }
-
-        if (isSel && imgs.titlecursor && imgs.titlecursor.complete) {
-          const tw = 110;
-          const ox = 30 + Math.sin(t * 10) * 5;
-          ctx.drawImage(imgs.titlecursor, W / 2 - tw - ox - 15, y - 18, 30, 30);
-          ctx.save(); ctx.translate(W / 2 + tw + ox + 15, y - 18); ctx.scale(-1, 1);
-          ctx.drawImage(imgs.titlecursor, -15, 0, 30, 30); ctx.restore();
-
         }
       });
       ctx.restore();

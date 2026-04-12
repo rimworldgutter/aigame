@@ -23,7 +23,7 @@
 
     #c {
       display: block;
-      cursor: crosshair;
+      cursor: none;
     }
   </style>
 </head>
@@ -129,6 +129,7 @@
     mkImg('duck_proj', 'duck_proj.png');
     mkImg('whip_left', 'whip_left.png');
     mkImg('whip_right', 'whip_right.png');
+    mkImg('mousecursor', 'mousecursor.png');
 
     // ─── Audio ───────────────────────────────────────────
     const bgmTracks = {
@@ -3692,6 +3693,10 @@
       } else if (gstate === 'chestopen') { drawGround(); drawGameEntities(); drawChestOpen(); }
       else if (gstate === 'dead' || gstate === 'win') { drawResults(); }
       else if (gstate === 'ending') { drawEnding(); }
+      // Draw Custom Cursor
+      if (imgs.mousecursor && imgs.mousecursor.complete && imgs.mousecursor.naturalWidth > 0) {
+        ctx.drawImage(imgs.mousecursor, mouseX, mouseY, 32, 32);
+      }
       ctx.restore();
     }
 

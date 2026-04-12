@@ -126,6 +126,7 @@
     mkImg('dontknow', 'dontknow.png');
     mkImg('hypermode', 'hypermode.png');
     mkImg('tiramisu', 'tiramisu.png');
+    mkImg('duck_proj', 'duck_proj.png');
 
     // ─── Audio ───────────────────────────────────────────
     const bgmTracks = {
@@ -3178,7 +3179,7 @@
       for (let i = 0; i < UPGRADE_ORDER.length; i++) {
         const pid = UPGRADE_ORDER[i];
         const udef = UPGRADE_DEFS[pid];
-        const pdef = PDEFS[pid];
+        const pdef = PDEFS[pid] || { name: '티라미수' };
         const rank = upgrades[pid] || 0;
         const col = i % cols, row = Math.floor(i / cols);
         const cx = gridX + col * cellW, cy = gridY + row * cellH;
@@ -3233,7 +3234,7 @@
 
       const selId = upgradeSelected || 'spinach';
       const sudef = UPGRADE_DEFS[selId];
-      const spdef = PDEFS[selId];
+      const spdef = PDEFS[selId] || { name: '티라미수' };
       const srank = upgrades[selId] || 0;
       const maxed = srank >= sudef.maxRank;
       const cost = Math.floor(sudef.baseCost * (1 + 0.5 * srank));
@@ -3745,7 +3746,7 @@
         const py = p.z ? -p.z : 0;
         ctx.save(); ctx.translate(s.x, s.y + py); ctx.rotate(a);
         const pimg = imgs[p.wid];
-        if (pimg && pimg.complete && !['assaultrifle', 'bow', 'flamegun', 'longsword', 'grenade', 'hellfire'].includes(p.wid)) {
+        if (pimg && pimg.complete && !['assaultrifle', 'bow', 'flamegun', 'longsword', 'grenade', 'hellfire', 'duckkov'].includes(p.wid)) {
           let pw = (p.wid === 'spear') ? 40 : 25;
           let ph = (p.wid === 'spear') ? 40 : 25;
           if (p.wid === 'spear') { pw = 80; ph = 25; }
@@ -3767,6 +3768,20 @@
              ctx.beginPath(); ctx.arc(rand(-10,10), rand(-10,10), p.sz * (0.6 + fi*0.1), 0, Math.PI*2); ctx.fill();
           }
           ctx.globalAlpha = 1.0;
+        } else if (p.wid === 'duckkov') {
+          const dimg = imgs['duck_proj'];
+          if (dimg && dimg.complete) {
+            ctx.save();
+            ctx.translate(0, 0); // Already translated in loop
+            ctx.rotate(0); // Duck looks better without extra rotation sometimes, or follow p.angle
+            // Duck should face the direction it's flying
+            ctx.rotate(p.angle);
+            const dsz = 40;
+            ctx.drawImage(dimg, -dsz / 2, -dsz / 2, dsz, dsz);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = '#ffff00'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+          }
         } else if (p.wid === 'grenade') {
           ctx.rotate(gtime * 10);
           ctx.shadowBlur = 12; ctx.shadowColor = '#446622';

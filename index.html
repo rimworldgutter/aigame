@@ -238,9 +238,9 @@
       { id: 'reach_lv10', desc: '레벨 10에 도달합니다.', reward: 'blackheart', rewardName: '검은심장' },
       { id: 'reach_lv25', desc: '레벨 25에 도달합니다.', reward: 'bracer', rewardName: '팔보호대' },
       { id: 'survive_1m', desc: '아무 캐릭터로 1분 생존합니다.', reward: 'bow', rewardName: '장궁' },
-      { id: 'survive_3m', desc: '아무 캐릭터로 3분 생존합니다.', reward: 'tome', rewardName: '빈 책' },
+      { id: 'survive_3m_tynan', desc: '타이난으로 3분 생존합니다.', reward: 'tome', rewardName: '빈 책' },
       { id: 'survive_5m', desc: '아무 캐릭터로 5분 생존합니다.', reward: 'candelabrador', rewardName: '촛대' },
-      { id: 'survive_8m_tynan', desc: '타이난으로 8분 생존합니다.', reward: 'assaultrifle', rewardName: '돌격소총' },
+      { id: 'survive_3m_insect', desc: '곤충의 신에게 복종하라로 3분 생존합니다.', reward: 'assaultrifle', rewardName: '돌격소총' },
       { id: 'gold_500', desc: '한 게임에서 500 골드 수집합니다.', reward: 'duplicator', rewardName: '복제 반지' },
       { id: 'cheese_5', desc: '누적 치즈 5회 획득합니다.', reward: 'mortar', rewardName: '박격포' },
       { id: 'pistol_lv5', desc: '거찮은가 레벨 5 도달합니다.', reward: 'flamegun', rewardName: '소이탄 발사기' },
@@ -249,7 +249,6 @@
       { id: '4_weapons', desc: '동시에 무기 4개를 소지합니다.', reward: 'longsword', rewardName: '장검' },
       { id: 'kills_1000', desc: '누적 1,000마리의 몬스터를 처치합니다.', reward: 'wings', rewardName: '날개' },
       { id: 'kill_elite', desc: '엘리트 몬스터를 최초 처치합니다.', reward: 'lightning', rewardName: '번개반지' },
-      { id: 'kill_diabolus', desc: '디아볼루스 처치', reward: '???', rewardName: '???' },
       { id: 'clear_game', desc: '워퀸을 처치합니다.', reward: 'hyper_mode', rewardName: '하이퍼 모드 언락' }
     ];
     let sessionGold = 0;
@@ -690,9 +689,9 @@
         if (!unlockedAchievements.includes(u.id)) {
           let met = false;
           if (u.id === 'survive_1m' && gtime >= 60) met = true;
-          if (u.id === 'survive_3m' && gtime >= 180) met = true;
+          if (u.id === 'survive_3m_tynan' && player.char === 'tynan' && gtime >= 180) met = true;
           if (u.id === 'survive_5m' && gtime >= 300) met = true;
-          if (u.id === 'survive_8m_tynan' && player.char === 'tynan' && gtime >= 480) met = true;
+          if (u.id === 'survive_3m_insect' && player.char === 'insect' && gtime >= 180) met = true;
           if (u.id === 'reach_lv10' && player.lv >= 10) met = true;
           if (u.id === 'reach_lv25' && player.lv >= 25) met = true;
           if (u.id === 'gold_500' && sessionGold >= 500) met = true;
@@ -703,7 +702,6 @@
           if (u.id === '4_weapons' && player.weapons.length >= 4) met = true;
           if (u.id === 'kills_1000' && gameStats.kills >= 1000) met = true;
           if (u.id === 'kill_elite' && gameStats.elite_kills >= 1) met = true;
-          if (u.id === 'kill_diabolus' && gameStats.diabolus_kills >= 1) met = true;
           if (u.id === 'clear_game' && gameStats.clear_game >= 1) met = true;
 
           if (met) {
@@ -1623,7 +1621,6 @@
       e.dead = true; kills++;
       gameStats.kills++;
       if (e.boss && e.type !== 'warqueen') gameStats.elite_kills++;
-      if (e.type === 'diabolus') gameStats.diabolus_kills = (gameStats.diabolus_kills || 0) + 1;
       localStorage.setItem('rimworld_gamestats', JSON.stringify(gameStats));
 
       sfx.death();

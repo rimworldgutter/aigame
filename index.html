@@ -1966,6 +1966,14 @@
           playBGM('ending');
         }
       }
+      // 워퀸 생존 시간 추적 → 데미지 초당 2배 스케일업
+      const warqueenEntity = enemies.find(e => !e.dead && e.type === 'warqueen');
+      if (warqueenEntity) {
+        if (warqueenEntity.aliveTime === undefined) warqueenEntity.aliveTime = 0;
+        warqueenEntity.aliveTime += dt;
+        // 매 초마다 데미지 2배: dmg = baseDmg * 2^aliveTime
+        warqueenEntity.dmg = EDEFS.warqueen.dmg * Math.pow(1.2, warqueenEntity.aliveTime);
+      }
 
       // Dynamic BGM management
       const isRyoikiPlaying = currentTrackName === 'ryoiki' && bgmTracks['ryoiki'] && !bgmTracks['ryoiki'].ended;

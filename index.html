@@ -151,6 +151,7 @@
     const sfxGuilty = new Audio('guilty.mp3'); sfxGuilty.volume = 0.8;
     const sfxPazizik = new Audio('chzzksound.mp3'); sfxPazizik.volume = 0.7;
     const sfxUnlock = new Audio('omtidomtidom.mp3'); sfxUnlock.volume = 0.8;
+    const sfxSsaldapam = new Audio('ssaldapam.mp3'); sfxSsaldapam.volume = 0.8;
 
     let currentTrackName = null;
     function playBGM(name) {
@@ -1219,6 +1220,7 @@
       if (gtime >= riceSpawnT && gstate === 'playing') {
         spawnEnemy('ricemonkey');
         addNotif('⚠️ 우우우우 쌀쌀쌀', '#ffff00');
+        sfxSsaldapam.currentTime = 0; sfxSsaldapam.play().catch(e => console.log(e));
         riceSpawnT = gtime + rand(60, 240); // 1~4분 뒤 재생성
       }
       
@@ -1394,7 +1396,8 @@
         const isGuilty = def.id === 'guilty';
         const baseSide = player.facing === 'right' ? 1 : -1;
         for (let i = 0; i < count; i++) {
-          const side = (i % 2 === 0) ? baseSide : -baseSide;
+          const currentIdx = shotIdx === -1 ? i : shotIdx;
+          const side = (currentIdx % 2 === 0) ? baseSide : -baseSide;
           const vx = player.x + (side * s.rng / 2);
           const vy = player.y - 12 - (i * 5);
           // Red VFX for guilty, white for pistol
@@ -1837,11 +1840,15 @@
           if (opt.id === 'knife' && !unlockedChars.includes('tynan')) {
              unlockedChars.push('tynan');
              localStorage.setItem('rimworld_unlockedchars', JSON.stringify(unlockedChars));
+             addNotif('새 캐릭터: 타이난 해금!', '#ffff00');
+             sfxUnlock.currentTime = 0; sfxUnlock.play().catch(e => console.log(e));
              addNotif('⭐ 새 캐릭터 해금: 타이난!', '#00ffcc');
           }
           if (opt.id === 'spear' && !unlockedChars.includes('insect')) {
             unlockedChars.push('insect');
             localStorage.setItem('rimworld_unlockedchars', JSON.stringify(unlockedChars));
+            addNotif('새 캐릭터: 곤충의 신 해금!', '#ffff00');
+            sfxUnlock.currentTime = 0; sfxUnlock.play().catch(e => console.log(e));
             addNotif('⭐ 새 캐릭터 해금: 곤충의 신!', '#ff3333');
           }
         }

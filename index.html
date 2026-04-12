@@ -557,7 +557,7 @@
       shambler: { name: '휘청이',   hp: 5,   spd: 220, dmg: 10, xp: 3,  sz: 35, type: 'shambler', atkRng: 30, atkCd: 0.1  },
 
       // ─── [B] 느리고 체력 높음: 피그스킨, 부족민, 폭탄사슴, 이타킨
-      pigskin:  { name: '피그스킨', hp: 60,  spd: 82,  dmg: 10, xp: 6,  sz: 16, type: 'pigskin',  atkRng: 30, atkCd: 0.1  },
+      pigskin:  { name: '피그스킨', hp: 60,  spd: 82,  dmg: 10, xp: 6,  sz: 35, type: 'pigskin',  atkRng: 30, atkCd: 0.1  },
       tribe:    { name: '부족민',   hp: 260, spd: 80,  dmg: 14, xp: 8,  sz: 16, type: 'tribe',    atkRng: 32, atkCd: 0.1  },
       boomalope:{ name: '폭탄사슴', hp: 90,  spd: 68,  dmg: 24, xp: 12, sz: 22, type: 'boomalope',atkRng: 35, atkCd: 0.1  },
       yttakin:  { name: '이타킨',   hp: 140, spd: 75,  dmg: 16, xp: 10, sz: 20, type: 'yttakin',  atkRng: 36, atkCd: 0.1  },
@@ -1249,7 +1249,7 @@
          // ── 3분 (180s): 알파트럼보 ──
          if (curS === 180) {
             spawnEnemy('alphatrumbo');
-            spawnRing('tribe', 16);
+            spawnRing('tribe', 40);
             addNotif('⚠️ 알파트럼보 출현! 부족민 포위!', '#ff2200');
             sfx.shoot();
          }
@@ -1312,7 +1312,7 @@
             spawnEnemy('diabolus');
             spawnEnemy('diabolus');
             spawnEnemy('hivequeen');
-            spawnRing('tribe', 32);
+            spawnRing('tribe', 80);
             addNotif('⚠️ ⚠️ 최후의 물결! 디아볼루스 2기 + 하이브퀸!', '#ff00ff');
             sfx.shoot();
          }
@@ -1328,25 +1328,25 @@
          // ── 휘청이 돌진 이벤트: 시간대별로 수와 주기 조절 ──
          // Phase 1: 60s마다 15마리 (60~180s)
          if (curS >= 60 && curS < 180 && curS % 60 === 0) {
-            spawnCharge('shambler', 15);
+            spawnCharge('shambler', 25);
             addNotif('⚠️ 휘청이 무리가 돌진합니다!', '#00ffaa');
             sfx.shoot();
          }
          // Phase 2: 45s마다 25마리 (180~330s)
          if (curS >= 180 && curS < 330 && curS % 45 === 0) {
-            spawnCharge('shambler', 25);
+            spawnCharge('shambler', 45);
             addNotif('⚠️ 더 많은 휘청이가 몰려옵니다!', '#00ffaa');
             sfx.shoot();
          }
          // Phase 3: 30s마다 40마리 (330~480s)
          if (curS >= 330 && curS < 480 && curS % 30 === 0) {
-            spawnCharge('shambler', 40);
+            spawnCharge('shambler', 70);
             addNotif('⚠️ 휘청이 대군!', '#00ffaa');
             sfx.shoot();
          }
          // Phase 4: 20s마다 60마리 (480s~)
          if (curS >= 480 && curS % 20 === 0) {
-            spawnCharge('shambler', 60);
+            spawnCharge('shambler', 110);
             addNotif('⚠️ 휘청이 대군이 쏟아집니다!', '#ff4400');
             sfx.shoot();
          }

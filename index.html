@@ -1530,19 +1530,7 @@
               }
               fireWeapon(w, def, 0); 
             } else {
-              if (def.id === 'hellfire') w.burstAngle = undefined;
               fireWeapon(w, def); 
-
-
-            if (w.id === 'hellfire') {
-              w.burstLeft = s.cnt + player.projAdd;
-              w.burstNext = 0;
-              const tgt = randomEnemy(player.x, player.y, s.rng * player.areaMult);
-              if (tgt) w.burstAngle = Math.atan2(tgt.y - player.y, tgt.x - player.x);
-              else w.burstAngle = (player.facing === 'right' ? 0 : Math.PI);
-            } else {
-              fireWeapon(w, def);
-
             }
           }
         }
@@ -2183,10 +2171,6 @@
             if (it.type === 'magnet') { 
               for (const g of gems) g.magnetized = true; 
               for (const item of items) item.magnetized = true; 
-
-            if (it.type === 'magnet') {
-              for (const g of gems) g.magnetized = true;
-
             } else if (it.type === 'cheese') {
               player.hp = Math.min(player.maxHp, player.hp + 30);
               gameStats.cheese++;
